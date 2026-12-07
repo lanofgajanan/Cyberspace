@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "layout": "legacy/1337",
+  "buildings": {
+    "legacy/1337/buildings/grid-0-0/lot-0-0": {
+      "name": "Gajanan Lohar",
+      "district": "About Me"
+    },
+    "legacy/1337/buildings/grid-0-0/lot-0-1": {
+      "name": "What I build",
+      "district": "About Me"
+    }
+  },
+  "stops": [
+    {
+      "wall": "legacy/1337/buildings/grid-0-0/lot-0-0/walls/upper/back",
+      "y": 71.64082482848775,
+      "waypoint": 7,
+      "geometry": [
+        [
+          -2.892212156287199,
+          66.84345791645849,
+          -12.933635802494669
+        ],
+        [
+          -0.21822962308086932,
+          0,
+          -0.9758974493306055
+        ],
+        18.11402408639308,
+        37.56497646647434
+      ]
+    },
+    {
+      "wall": "legacy/1337/buildings/grid-0-0/lot-0-1/walls/base/front",
+      "y": 62.63919107486943,
+      "waypoint": 9,
+      "geometry": [
+        [
+          3.155278164415324,
+          42.802504421793856,
+          14.110036342043264
+        ],
+        [
+          0.21822962308086932,
+          0,
+          0.9758974493306055
+        ],
+        29.99419847937301,
+        85.60500884358771
+      ]
+    }
+  ]
+}

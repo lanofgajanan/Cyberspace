@@ -8,6 +8,16 @@ The project is built around procedural generation, deterministic world states, c
 
 ---
 
+## City map and route authoring
+
+In **Camera Replay**, open **City map editor**. The editor opens in a separate tab and starts with Legacy City and the recorded About Me stops at waypoints 7 and 9. It also works with the template city. A generator opts in with `supportsMap` and stable `buildingKey` and `pieceKey` values on its addressable solids. The editor groups solids by building and identifies each local wall under its parent ID.
+
+Select a footprint, search by building name or ID, or click a facade in the camera view. Save a name and a district, using a slash for a subgroup. Add walls in tour order. Click a stop in the list to change its viewing distance, travel time, or order. **Generate preview route** frames the walls and checks the interpolated camera path against building solids. Scroll over the preview or scrub its timeline to inspect the flight. Use the route selector to compare it with the recording.
+
+Drag in the camera view to look around, right-drag to pan, and use WASD to move or Q/E to descend and rise. On touchscreens, use two fingers to pan and pinch to move. **Fit wall** frames the selected facade. Moving the timeline resumes the route.
+
+**Export map** saves the layout, building and wall catalog, annotations, ordered stops and reference recording. **Export preview route** produces a version 1 replay that opens in the existing recorder. Drafts live in browser storage for the selected layout. To use another browser or keep a backup, export the map. The ID regression check runs with `node tests/city-map.mjs`.
+
 ## Preview
 
 <img src="image1" alt="Net / Cyberspace City">

@@ -38,12 +38,18 @@ export function generateCity() {
 
   const buildingHash = createSpatialHash(); // building footprints
 
-  function addBox(x, y0, z, w, h, d, ry, win) {
+  let lotKey;
+  let blockKey;
+  function addBox(x, y0, z, w, h, d, ry, win, pieceKey) {
     const X = frameX(x, z);
     const Z = frameZ(x, z);
     const b = { x: X, cy: y0 + h / 2, z: Z, w, h, d, ry: (ry || 0) + currentFrame.r };
     b.c = Math.cos(b.ry);
     b.s = Math.sin(b.ry);
+    if (win !== false) {
+      b.buildingKey = lotKey;
+      b.pieceKey = pieceKey || (y0 > 0 ? "upper" : "base");
+    }
     buildingBoxes.push(b);
     if (win !== false) buildingHash.put(X, Z, 0, 0, Math.hypot(w, d) / 2);
 
@@ -109,8 +115,8 @@ export function generateCity() {
     hospital: {
       build(cx, cz) {
         addBox(cx, 0, cz + 6, 26, 6, 12, 0); // low base
-        addBox(cx - 5, 0, cz - 6, 14, 22, 12, 0); // main wing
-        addBox(cx + 8, 0, cz - 6, 8, 14, 10, 0); // side wing
+        addBox(cx - 5, 0, cz - 6, 14, 22, 12, 0, true, "west-wing"); // main wing
+        addBox(cx + 8, 0, cz - 6, 8, 14, 10, 0, true, "east-wing"); // side wing
         // entrance canopy: slab on four posts
         addBox(cx, 3.2, cz + 14.5, 8, 0.3, 5, 0, false);
         [[-3.7, 12.2], [3.7, 12.2], [-3.7, 16.8], [3.7, 16.8]].forEach((p) => {
@@ -167,6 +173,7 @@ export function generateCity() {
     const lw = BLOCK_SIZE / nx, ld = BLOCK_SIZE / nz;
     for (let i = 0; i < nx; i++) {
       for (let j = 0; j < nz; j++) {
+        lotKey = blockKey + "/lot-" + i + "-" + j;
         const w = (lw - 1.4) * randRange(0.72, 1);
         const d = (ld - 1.4) * randRange(0.72, 1);
         const x = cx - BLOCK_SIZE / 2 + lw * (i + 0.5);
@@ -331,6 +338,8 @@ export function generateCity() {
       else if ((bi === -1 && bj === -2) || (bi === 0 && bj === 3)) type = "park";
       else type = dens > 0.5 ? "downtown" : "residential";
       typeCounts[type]++;
+      blockKey = "grid-" + bi + "-" + bj;
+      lotKey = blockKey + "/" + type;
       BUILDING_TYPES[type].build(bx, bz, dens);
     }
   }
@@ -338,6 +347,7 @@ export function generateCity() {
   orgSites.forEach((s) => {
     setFrame(s.x, s.z, s.rot);
     typeCounts[s.type]++;
+    lotKey = "site-" + s.x.toFixed(3) + "-" + s.z.toFixed(3) + "/" + s.type;
     BUILDING_TYPES[s.type].build(0, 0, 0);
   });
   setFrame(0, 0, 0);
@@ -352,6 +362,7 @@ export function generateCity() {
     if (Math.hypot(px, pz) < 135 || Math.hypot(px, pz) > CITY_RADIUS + 10 || isInSite(px, pz)) return;
     if (roadHash.near(px, pz, 20) < r * 0.8 + 4.5) return;
     if (buildingHash.near(px, pz, 30) < r + 1.2) return;
+    lotKey = "frontage-" + mx.toFixed(3) + "-" + mz.toFixed(3) + "-" + side;
     setFrame(px, pz, Math.atan2(-tz, tx));
     if (mid) {
       const h = randRange(9, 26);

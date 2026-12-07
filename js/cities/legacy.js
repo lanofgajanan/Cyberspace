@@ -7,6 +7,7 @@ import { generateCity } from "../city-generator.js";
 export const legacyCity = {
   id: "legacy",
   name: "Legacy City",
+  supportsMap: true,
   shortName: "LEGACY",
   badge: "01",
   kicker: "PROCEDURAL CITY",

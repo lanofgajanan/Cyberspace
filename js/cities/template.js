@@ -34,12 +34,13 @@ export function generateCustomCity(options = {}) {
   const GY = 0.02; // standard ground elevation
 
   // 2. Standard box primitive helper
-  function addBox(x, y0, z, w, h, d, ry = 0, win = true) {
+  function addBox(x, y0, z, w, h, d, ry = 0, win = true, buildingKey, pieceKey = "base") {
     const X = frameX(x, z);
     const Z = frameZ(x, z);
     const b = { x: X, cy: y0 + h / 2, z: Z, w, h, d, ry: ry + currentFrame.r };
     b.c = Math.cos(b.ry);
     b.s = Math.sin(b.ry);
+    Object.assign(b, {buildingKey, pieceKey});
     buildingBoxes.push(b);
 
     // 8 box corners
@@ -87,7 +88,7 @@ export function generateCustomCity(options = {}) {
   }
 
   // --- Example generation logic: replace with your own procedural rules ---
-  addBox(0, 0, 0, 30, 60, 30, 0, true);
+  addBox(0, 0, 0, 30, 60, 30, 0, true, "central-tower");
 
   // Ground perimeter
   const SEG = 64;
@@ -122,6 +123,7 @@ export function generateCustomCity(options = {}) {
 export const templateCity = {
   id: "template",
   name: "Template City",
+  supportsMap: true,
   shortName: "TEMPLATE",
   badge: "04",
   kicker: "CUSTOM PROTOTYPE",
