@@ -19,7 +19,7 @@ export function createCameraControls(camera, domElement, options) {
   let camRoll = 0;
   let targetRoll = 0;
 
-  const PAN_LIMIT = opts.panLimit || 330;
+  let PAN_LIMIT = opts.panLimit || 330;
   let easeDecayRate = 10.5;
 
   let isDragging = false;
@@ -422,6 +422,7 @@ export function createCameraControls(camera, domElement, options) {
     setEase: (v) => { easeDecayRate = Math.max(2, Math.min(32, v * 65)); },
     applyPreset,
     resetRoll,
+    setPanLimit: value => { PAN_LIMIT = value; },
     syncFromPose,
     getCamera: () => camera,
     setReplayPose: (pose) => { replayPose = pose; },

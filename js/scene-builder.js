@@ -1,3 +1,4 @@
+import { createStreetLife } from './street-life.js';
 import * as THREE from "three";
 import { BG_COLOR, EDGE_COLOR, WINDOW_COLOR, ACCENT_COLOR, GROUND_COLOR, blendedColor } from "./colors.js";
 import { subdivideToPoints, generateFillPoints, buildStreakVertexData } from "./streaks.js";
@@ -178,6 +179,8 @@ export function buildScene(scene, cityData, glitchCubes, options = {}) {
   scene.add(heatmapView, slopeView);
   const trafficLine = cityData.trafficVerts ? makeTrafficLine(cityData.trafficVerts) : null;
   if (trafficLine) scene.add(trafficLine);
+  const activity = cityData.streetRoutes ? createStreetLife(cityData.streetRoutes) : null;
+  if (activity) scene.add(activity.mesh);
   const blackwallLine = cityData.blackwallVerts
     ? makeLineSegments(cityData.blackwallVerts, cityData.blackwallVerts.map((_, i) => i % 3 === 0 ? 1 : 0.08), new THREE.LineBasicMaterial({ color: 0xff2020, fog: true }))
     : null;
@@ -356,6 +359,7 @@ export function buildScene(scene, cityData, glitchCubes, options = {}) {
     sparseDotView, get denseDotView() { return denseDotView; }, ensureDenseDotView,
     get denseBuildMs() { return denseBuildMs; }, streakMat, DENSE_DOT_ZOOM_THRESHOLD,
     update: (dt) => {
+      activity?.update(dt);
       if (trafficLine) trafficLine.userData.tick(dt);
       updateGlitchCubes(dt);
     },
@@ -382,6 +386,12 @@ export function buildScene(scene, cityData, glitchCubes, options = {}) {
     },
     isGlitchVisible: () => glitchUserVisible && !!glitchMesh && glitchMesh.visible && glitchMesh.count > 0,
     dispose: () => {
+      if (activity) {
+        scene.remove(activity.mesh);
+        activity.mesh.geometry.dispose();
+        activity.mesh.material.dispose();
+        activity.mesh.dispose();
+      }
       scene.remove(buildingMesh, glitchMesh, lineView, heatmapView, slopeView, sparseDotView);
       terrainMesh.meshes.forEach((mesh) => scene.remove(mesh));
       if (denseDotView) scene.remove(denseDotView);

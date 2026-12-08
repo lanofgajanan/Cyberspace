@@ -138,6 +138,7 @@ async function selectMode(mode) {
       throw Object.assign(new Error("Generator returned no city data."), { code: "E_GENERATION_EMPTY" });
     }
     if (request !== loadRequest) return;
+    cameraControls.setPanLimit(Math.max(430, active.cityData.CITY_RADIUS || 0));
     setLoadingProgress(78, "Building render geometry");
     cameraControls.clearReplayPose();
     if (ui && ui.syncSceneSettings && active.sceneObjects) {

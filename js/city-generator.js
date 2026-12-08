@@ -1,3 +1,5 @@
+import {drawDistrictFacade} from './district-facades.js';
+import {addOuterDistricts} from './outer-districts.js';
 import { nextRandom, randRange } from "./rng.js";
 import { currentFrame, setFrame, frameX, frameZ } from "./frame.js";
 import { createSpatialHash } from "./spatial-hash.js";
@@ -36,6 +38,8 @@ export function generateCity() {
   const groundVerts = [];
   const centerlineVerts = [];
 
+  const occupiedWindows = [];
+  let outerDistrict = false;
   const buildingHash = createSpatialHash(); // building footprints
 
   let lotKey;
@@ -65,7 +69,10 @@ export function generateCity() {
         }
       }
     }
-    if (win !== false && h > 3) addWindows(b);
+    if (win !== false && h > 3) {
+      if (outerDistrict) drawDistrictFacade(b,windowVerts,occupiedWindows);
+      else addWindows(b);
+    }
     return b;
   }
 
@@ -395,6 +402,13 @@ export function generateCity() {
     }
   });
 
+  outerDistrict = true;
+  const outer = addOuterDistricts(roadList, registerRoad,
+    (address,x,z,width,height,depth,base=0,rotation=0,pieceKey) => {
+      lotKey = address;
+      addBox(x,base,z,width,height,depth,rotation,true,pieceKey);
+    }, groundVerts, edgeVerts);
+
   // ---------- draw roads: two kerb lines + dashed centerline ----------
   roadList.forEach((rd) => {
     const p = rd.pts, n = p.length, hw = rd.w / 2;
@@ -417,6 +431,7 @@ export function generateCity() {
   });
   culDeSacs.forEach((pts) => pushLoop(groundVerts, pts, 0.02));
 
+  typeCounts.park += outer.parks.length;
   const stats = `${roadList.length} roads · ${buildingBoxes.length} solids · ${houseCount} houses · ${midRiseCount} mid-rises · `
     + `${typeCounts.hospital} hospitals · ${typeCounts.park} parks`;
 
@@ -433,6 +448,10 @@ export function generateCity() {
     houseCount,
     midRiseCount,
     stats,
-    CITY_RADIUS,
+    districtBuildings: outer.buildings,
+    parks: outer.parks,
+    streetRoutes: outer.routes,
+    districtAccentLayers: [{color:0x75baa6, verts:outer.foliage},{color:0xffc88a, verts:outer.streetLights},{color:0xe4b986, verts:occupiedWindows}],
+    CITY_RADIUS: 960,
   };
 }

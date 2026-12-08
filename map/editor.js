@@ -13,7 +13,9 @@ const report = message => el('status').textContent = message;
 const profiles = [...CITIES, templateCity].filter(p => p.supportsMap);
 const city = profiles.find(p => p.id === new URLSearchParams(location.search).get('city')) || profiles[0];
 const layout = city.id + '/' + (city.seedNumber || city.seed);
-const storage = 'cyberspace-map-v1/' + layout;
+const originalStorage = 'cyberspace-map-v1/' + layout;
+const revisedStorage = originalStorage + '/outer-districts-2';
+let storage = localStorage.getItem(revisedStorage) ? revisedStorage : originalStorage;
 for (const profile of profiles) el('city').add(new Option(profile.name, profile.id));
 el('city').value = city.id;
 el('city').onchange = () => location.search = new URLSearchParams({
@@ -46,6 +48,7 @@ const replay = createCameraReplay({
   }
 });
 let editingStop = null;
+let flyover = null;
 let reference = null,
   generated = null,
   wall = null,
@@ -211,6 +214,12 @@ function drawMap() {
   ctx.scale(scale, scale);
   ctx.translate(-mapX, -mapZ);
   ctx.lineWidth = 1 / scale;
+  for (const park of data.parks || []) {
+    ctx.beginPath();
+    park.outline.forEach(([x,z],i)=>i ? ctx.lineTo(x,z) : ctx.moveTo(x,z));
+    ctx.closePath();
+    ctx.fillStyle='#23483e'; ctx.fill();
+  }
   for (const rd of data.roadList || []) {
     const points = rd.dense || [];
     ctx.beginPath();
@@ -226,7 +235,7 @@ function drawMap() {
     ctx.fillRect(-p.w / 2, -p.d / 2, p.w, p.d);
     ctx.restore();
   }
-  const route = el('source').value === 'generated' ? generated : reference;
+  const route = previewRoute(el('source').value);
   if (route) {
     ctx.beginPath();
     route.waypoints.forEach(({
@@ -243,10 +252,14 @@ function scrub() {
   el('elapsed').textContent = t.toFixed(1) + ' s';
   render();
 }
+function previewRoute(kind) {
+  if (kind === 'flyover') return flyover;
+  return kind === 'generated' ? generated : reference;
+}
 function loadRoute(kind) {
-  const route = kind === 'generated' ? generated : reference;
+  const route = previewRoute(kind);
   if (!route) return;
-  lensStops=routeLensStops(route,kind);
+  lensStops=kind === 'flyover' ? [] : routeLensStops(route,kind);
   replay.importJSON(JSON.stringify(route));
   el('source').value = kind;
   el('time').value = 0;
@@ -545,6 +558,10 @@ act('importMap', async () => {
   report('Map imported.');
 }, 'onchange');
 function initialize() {
+  for (const [key,annotation] of Object.entries(data.districtBuildings || {})) {
+    const id = layout + '/buildings/' + key;
+    doc.buildings[id] ??= {...annotation};
+  }
   editingStop = null;
   for (const id of ['entry', 'exit']) el(id).value = doc.endpoints?.[id] || '';
   el('source').options[0].disabled = !reference;
@@ -560,6 +577,8 @@ function initialize() {
 }
 try {
   if (city.id === 'legacy') {
+    flyover = await (await fetch('district-flyover.json')).json();
+    el('source').add(new Option('District flyover','flyover'));
     reference = await (await fetch('about-replay.json')).json();
     doc = validate(await (await fetch('about-map.json')).json());
     for (const stop of doc.stops) {
@@ -567,14 +586,23 @@ try {
     }
   }
   const saved = localStorage.getItem(storage);
+  let draftWarning='';
   if (saved) {
-    const payload = JSON.parse(saved);
-    doc = validate(payload);
-    reference = payload.recording || null;
+    try {
+      const payload = JSON.parse(saved);
+      doc = validate(payload);
+      reference = payload.recording || null;
+    } catch (error) {
+      if(city.id!=='legacy' || storage!==originalStorage)throw error;
+      // Keep the original draft intact if it references a redeveloped parcel.
+      storage=revisedStorage;
+      draftWarning=' · Earlier draft retained separately: '+error.message;
+    }
   }
   initialize();
   if (city.id === 'legacy' && !saved) showRecorded(7);
-  report(map.buildings.size + ' registered buildings · ' + map.walls.size + ' wall faces');
+  if(flyover && new URLSearchParams(location.search).get('tour')==='districts')loadRoute('flyover');
+  report(map.buildings.size + ' registered buildings · ' + map.walls.size + ' wall faces'+draftWarning);
 } catch (e) {
   report(e.message);
 }
@@ -582,3 +610,14 @@ new ResizeObserver(() => {
   render();
   drawMap();
 }).observe(el('scene'));
+
+// Authoring controls render on demand. Refresh the live streets while the preview is visible.
+if (data.streetRoutes && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let previous=performance.now();
+  renderer.setAnimationLoop(now=>{
+    if(document.hidden || now-previous<50)return;
+    world.update(Math.min((now-previous)/1000,.12));
+    previous=now;
+    renderer.render(scene,camera);
+  });
+}
