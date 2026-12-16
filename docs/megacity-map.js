@@ -7,7 +7,9 @@ import { openings } from "../js/cities/megacity-pilot.js";
 
 import { monorail } from "../js/cities/megacity-monorail.js";
 import { growNeighborhoods } from "../js/cities/megacity-growth.js";
+import { freightLine } from "../js/cities/megacity-freight.js";
 const frames = {
+  freightmap: [1800, 3700, 26100, 16500],
   linemap: [0, -1100, 17700, 10800],
   district: [0, 0, 3850, 3700],
   streets: [1400, -1050, 22600, 12800],
@@ -23,7 +25,8 @@ export function streetMap(canvas) {
   const ctx = canvas.getContext("2d");
   const network = generateStreets();
   const { nodes, edges, parcels } = network;
-  const line = monorail();
+  const line = monorail(),
+    freight = freightLine();
   let growth;
   const paths = { lane: new Path2D(), foot: new Path2D(), avenue: new Path2D(), trade: new Path2D() };
   for (const e of edges) {
@@ -101,7 +104,7 @@ export function streetMap(canvas) {
     stroke(paths.foot, foot, scale > 0.05 ? 1.45 : 0.7, 0.85);
     stroke(paths.avenue, roads, 2.4, 0.94);
     stroke(paths.trade, roads, 3, 1);
-    if (view === "linemap") {
+    if (view === "linemap" || view === "freightmap") {
       growth ??= growNeighborhoods(network, line);
       ctx.globalAlpha = 0.53;
       ctx.fillStyle = ink;
@@ -113,7 +116,7 @@ export function streetMap(canvas) {
         ctx.restore();
       }
       const linePath = new Path2D();
-      for (const { x, z } of line.points) linePath.lineTo(x, z);
+      for (const { x, z } of (view === "freightmap" ? freight : line).points) linePath.lineTo(x, z);
       stroke(linePath, base, 6, 1);
       stroke(linePath, roads, 3, 1);
     }
@@ -147,29 +150,31 @@ export function streetMap(canvas) {
     ctx.globalAlpha = 1;
     const overview = view === "streets" || view === "trade";
     const labels =
-      view === "linemap"
-        ? line.stations.map((s) => [s.name, s.x, s.z])
-        : view === "district"
-          ? [
-              ["Garden", 0, 0],
-              ["Market", -1080, 1100],
-              ["Holdout", 1021, 142],
-            ]
-          : overview
+      view === "freightmap"
+        ? freight.stations.map((s) => [s.name, s.x, s.z])
+        : view === "linemap"
+          ? line.stations.map((s) => [s.name, s.x, s.z])
+          : view === "district"
             ? [
-                ["West Steps", ...sites.steps],
                 ["Garden", 0, 0],
-                ["North Station", ...sites.station],
+                ["Market", -1080, 1100],
+                ["Holdout", 1021, 142],
               ]
-            : view === "crossing"
-              ? [["Rift crossing", 10300, -2067]]
-              : view === "market"
-                ? [["Market rim", -1140, 1070]]
-                : view === "west"
-                  ? [["West Steps", ...sites.steps]]
-                  : view === "station"
-                    ? [["North Station", ...sites.station]]
-                    : [["Garden valley", 0, 0]];
+            : overview
+              ? [
+                  ["West Steps", ...sites.steps],
+                  ["Garden", 0, 0],
+                  ["North Station", ...sites.station],
+                ]
+              : view === "crossing"
+                ? [["Rift crossing", 10300, -2067]]
+                : view === "market"
+                  ? [["Market rim", -1140, 1070]]
+                  : view === "west"
+                    ? [["West Steps", ...sites.steps]]
+                    : view === "station"
+                      ? [["North Station", ...sites.station]]
+                      : [["Garden valley", 0, 0]];
     ctx.font = "500 12px system-ui,sans-serif";
     ctx.textAlign = "center";
     for (const [label, x, z] of labels) {

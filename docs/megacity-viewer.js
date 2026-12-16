@@ -22,7 +22,10 @@ async function start() {
   const show = streetMap(canvas);
   const districtButton = document.querySelector('[data-view="district"]');
   const lineButton = document.querySelector('[data-view="linemap"]');
-  document.querySelector("nav.phase-two").prepend(lineButton, districtButton);
+  const freightButton = document.querySelector('[data-view="freightmap"]');
+  freightButton.textContent = "Freight";
+  lineButton.textContent = "Metro";
+  document.querySelector("nav.phase-two").prepend(freightButton, lineButton, districtButton);
   const buttons = document.querySelectorAll("nav.phase-two button");
   function select(id) {
     if (!Array.from(buttons).some((b) => b.dataset.view === id)) id = "streets";
@@ -40,8 +43,9 @@ async function start() {
   document.getElementById("reset").onclick = () => select("streets");
   const id = location.hash.slice(1);
   const districtView = document.querySelector("nav.phase-three [data-view='" + CSS.escape(id) + "']");
-  const transitView = !id || document.querySelector("nav.phase-four [data-view='" + CSS.escape(id) + "']");
-  select(transitView ? "linemap" : districtView ? "district" : id);
+  const freightView = !id || document.querySelector(".freight-views [data-view='" + CSS.escape(id) + "']");
+  const transitView = document.querySelector("nav.phase-four [data-view='" + CSS.escape(id) + "']");
+  select(freightView ? "freightmap" : transitView ? "linemap" : districtView ? "district" : id);
 }
 start().catch(() => {
   document.querySelector("main").textContent =

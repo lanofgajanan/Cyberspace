@@ -80,6 +80,10 @@ It generates the city from the procedural road, block and building systems, incl
 
 ### Megacity
 
+[Explore the standalone Megacity v2 preview](docs/Megacity-Streets.html) or [open it through the local server](http://localhost:8000/docs/megacity-terrain.html). Switch between terrain, streets, the Garden District, the passenger line and southern freight. The [build plan](plan.md) covers the review stops, limitations and tests. Rebuild the standalone copy with `node docs/build-megacity-preview.mjs` and a local esbuild CLI.
+
+The original city remains available in the main viewer.
+
 Open [Megacity locally](http://localhost:8000/?city=megacity) after starting the server above, or choose **Megacity** in the World Inspector. The default world remains Legacy.
 
 This first build reserves a 30 × 30 km square. Three stacked districts occupy 45.5% of the combined footprint of nine residential and corporate neighborhoods. The six surrounding neighborhoods have lower blocks and open lots. This percentage excludes the industrial belt, transport corridors between districts and undeveloped terrain.

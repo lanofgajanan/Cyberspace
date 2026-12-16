@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Megacity · Line 01</title>
+    <title>Megacity · Southern freight</title>
     <link rel="icon" href="data:," />
     <style>
       * {
@@ -365,6 +365,8 @@
       body:not(.streets) .phase-two,
       body:not(.district) .phase-three,
       body:not(.riding) .phase-four,
+      body:not(.freight) .freight-views,
+      body.freight .passenger-views,
       body.riding :is(.phase-one, #models, #labels, #contours, .key, #status),
       body.tracking :is(.help, #caption),
       body.district :is(.phase-one, #models, #labels, #contours),
@@ -643,6 +645,30 @@
           padding: 3px 4px;
         }
       }
+      .freight #rideStatus {
+        max-width: 360px;
+        line-height: 1.6;
+      }
+      @media (max-width: 430px) {
+        header .tools.phases button {
+          font-size: 10px;
+          padding: 7px 1px;
+        }
+      }
+      @media (max-width: 365px) {
+        header .tools.phases button {
+          font-size: 9px;
+          letter-spacing: -0.2px;
+        }
+      }
+      @media (min-width: 760px) {
+        .freight #info {
+          width: min(370px, 38vw);
+        }
+        .freight #caption {
+          max-width: 305px;
+        }
+      }
     </style>
   </head>
   <body class="streets">
@@ -664,7 +690,8 @@
           <button data-phase="terrain">01 Terrain</button>
           <button data-phase="streets">02 Streets</button>
           <button data-phase="district">03 District</button>
-          <button data-phase="transit">04 Transit</button>
+          <button data-phase="transit">04A Rail</button>
+          <button data-phase="freight">04B Freight</button>
         </div>
       </div>
       <div class="tools" aria-label="Map layers">
@@ -733,7 +760,17 @@
       <div class="key">RIVER LEVEL &nbsp; 0 M</div>
     </main>
     <footer>
-      <nav class="phase-four" aria-label="Transit views">
+      <nav class="phase-four freight-views" aria-label="Freight views">
+        <button data-view="freight">Follow train</button>
+        <button data-view="haulcab">Cab</button>
+        <button data-view="shafts">Extraction</button>
+        <button data-view="mill">Assembly</button>
+        <button data-view="riverhaul">River</button>
+        <button data-view="gorge">Fracture</button>
+        <button data-view="furnaces">Foundry</button>
+        <button data-view="freightmap">Line map</button>
+      </nav>
+      <nav class="phase-four passenger-views" aria-label="Transit views">
         <button data-view="transit">Follow train</button>
         <button data-view="cab">Cab</button>
         <button data-view="exchange">Market stop</button>

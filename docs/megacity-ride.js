@@ -1,3 +1,4 @@
+import { buildFreight, freightViews } from "./megacity-freight.js";
 import * as T from "../map/vendor/three.js";
 import { buildLine } from "./megacity-line.js";
 
@@ -46,8 +47,12 @@ export const rideViews = {
 };
 const $ = (s) => document.querySelector(s);
 
-export function rideController(scene, network, render, renderer) {
-  const { line, clock, rail, train, town, streetsGroup, move } = buildLine(network);
+export function rideController(scene, network, render, renderer, freight = false) {
+  const data = freight ? buildFreight(network) : buildLine(network);
+  const views = freight ? freightViews : rideViews;
+  const map = freight ? "freightmap" : "linemap";
+  const home = freight ? "freight" : "transit";
+  const { line, clock, rail, train, town, streetsGroup, move } = data;
   const root = new T.Group();
   const marker = new T.Mesh(
     new T.SphereGeometry(107, 12, 8),
@@ -84,10 +89,10 @@ export function rideController(scene, network, render, renderer) {
     button.className = "stationJump";
     button.title = "Follow the train at " + stop.name;
     button.onclick = () => {
-      time = clock.seek(stop === line.stations[0] ? stop.m : stop.m - 145);
-      $('[data-view="transit"]').click();
+      time = clock.seek(stop === line.stations[0] ? stop.m : stop.m - (freight ? 400 : 145));
+      document.querySelector('[data-view="' + home + '"]').click();
     };
-    $("#stationLabels").append(button);
+
     buttons.push({ button, dot });
   }
   root.add(town, streetsGroup, rail, train, marker, overview);
@@ -112,16 +117,29 @@ export function rideController(scene, network, render, renderer) {
     return false;
   }
   const statusText = $("#rideStatus");
-  for (const s of line.stations) {
-    const mark = document.createElement("option");
-    mark.value = Math.round(((s.m - start) / (end - start)) * 10000);
-    mark.label = s.name;
-    $("#stationTicks").append(mark);
+  function bindUI() {
+    $("#stationLabels").replaceChildren(...buttons.map((b) => b.button));
+    $("#stationTicks").replaceChildren();
+    scrub.setAttribute(
+      "aria-label",
+      "Train position from " + line.stations[0].name + " to " + line.stations.at(-1).name,
+    );
+    rate.textContent = speed + "×";
+    for (const s of line.stations) {
+      const mark = document.createElement("option");
+      mark.value = Math.round(((s.m - start) / (end - start)) * 10000);
+      mark.label = s.name;
+      $("#stationTicks").append(mark);
+    }
+    play.onclick = toggle;
+    rate.onclick = cycle;
+    scrub.oninput = seek;
   }
+  const initial = freight ? line.stations[0].m + 1230 : line.stations[2].m - 505;
   let previous,
     active,
-    time = clock.seek(line.stations[2].m - 505),
-    speed = 1,
+    time = clock.seek(initial),
+    speed = freight ? 4 : 1,
     running = false,
     frame;
   let state = move(time);
@@ -133,7 +151,7 @@ export function rideController(scene, network, render, renderer) {
     readout.textContent = value;
     const status = state.stopped ? state.station : "To " + state.next;
     const kmh = Math.round(state.v * 3.6);
-    const label = status + "  ·  " + kmh + " km/h";
+    const label = (state.description ? state.description + " · " : "") + status + "  ·  " + kmh + " km/h";
     if (statusText.textContent !== label) statusText.textContent = label;
     scrub.setAttribute("aria-valuetext", value + " · " + status);
   }
@@ -152,7 +170,7 @@ export function rideController(scene, network, render, renderer) {
     const changed = applyRatio(ratio);
     const before = state;
     update();
-    if (changed || state.m !== before.m || state.dir !== before.dir) render();
+    if (freight || changed || state.m !== before.m || state.dir !== before.dir) render();
     frame = requestAnimationFrame(tick);
   }
   function setRunning(on) {
@@ -165,39 +183,43 @@ export function rideController(scene, network, render, renderer) {
     play.setAttribute("aria-label", on ? "Pause train" : "Play train");
     if (on) frame = requestAnimationFrame(tick);
   }
-  play.onclick = () => {
+  function toggle() {
     setRunning(!running);
     render();
-  };
-  rate.onclick = () => {
+  }
+  function cycle() {
     speed = { 1: 4, 4: 12, 12: 1 }[speed];
     rate.textContent = speed + "×";
-  };
-  scrub.oninput = () => {
+  }
+  function seek() {
     setRunning(false);
     time = clock.seek(start + ((end - start) * Number(scrub.value)) / 10000);
     update();
     render();
-  };
+  }
   function select(id, reset = false) {
-    $("#stationLabels").hidden = id !== "linemap";
-    const ride = Object.hasOwn(rideViews, id);
-    root.visible = ride;
-    if (!ride) {
-      active = null;
-      setRunning(false);
+    root.visible = Object.hasOwn(views, id);
+    if (!root.visible) {
+      if (active) {
+        active = null;
+        setRunning(false);
+      }
       return;
     }
-    const jump = rideViews[id][5];
-    if (jump != null) time = clock.seek(jump);
-    else if ((!active || reset) && id !== "linemap") time = clock.seek(line.stations[2].m - 505);
+    if (!active) bindUI();
+    $("#stationLabels").hidden = id !== map;
+    const jump = views[id][5];
+    if (id === "shafts") time = clock.duration - 13;
+    else if (jump != null) time = clock.seek(jump);
+    else if ((!active || reset) && id !== map) time = clock.seek(initial);
     const keep = active && !reset;
     active = id;
-    overview.visible = marker.visible = id === "linemap";
+    overview.visible = marker.visible = id === map;
     update();
     setRunning(keep ? running : !matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
   function track(camera, view) {
+    if (freight) return data.track(camera, state, view);
     const { m, dir } = state;
     const cab = view === "cab";
     const pos = m + dir * (cab ? 48.4 : -73);
@@ -227,5 +249,5 @@ export function rideController(scene, network, render, renderer) {
   function clampTo(x, margin, w) {
     return Math.max(margin + 2, Math.min(x, w - margin - 2));
   }
-  return { select, track, town, streetsGroup, rail, labels };
+  return { select, track, town, streetsGroup, rail, labels, root, overview, marker };
 }

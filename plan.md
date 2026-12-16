@@ -1,6 +1,24 @@
 # Megacity v2 · Build the city around the hill
 
-## Phase 4 · Line 01 in review
+## Phase 4B · Southern freight in review
+
+[Follow freight](docs/megacity-terrain.html#freight) · [Ride in the cab](docs/megacity-terrain.html#haulcab) · [Open the freight map](docs/megacity-terrain.html#freightmap) · [Open the offline build](docs/Megacity-Streets.html)
+
+The 31.37 km line carries a train with two locomotives and 54 wagons. The consist measures 896 m. Both terminals have a straight section beyond the stop so the rear of the train stays on track. The distance control measures travel between yard centers, about 30.06 km. Freight playback defaults to 4×. Scrubbing pauses playback and seeks along the outbound run. Use 1× to watch the 15-second loading cycle.
+
+| Review stop | What to inspect |
+| --- | --- |
+| [Extraction](docs/megacity-terrain.html#shafts) | Points rise through the wells. During loading, turquoise containers appear along the train in sequence. |
+| [Assembly](docs/megacity-terrain.html#mill) | The train takes the curved loading road through the open shed. It exchanges containers for prefab frames during the stop. A straight bypass connects the turnouts. |
+| [River](docs/megacity-terrain.html#riverhaul) | From the high crossing, watch the train round the bend while the last wagons are still on the approach. |
+| [Fracture](docs/megacity-terrain.html#gorge) | A 615 m crossing at the southern route C alignment joins two tunnels. The train can span the entire opening with both locomotives inside the ridge. |
+| [Foundry](docs/megacity-terrain.html#furnaces) | The wagons unload before the train reverses. The return journey carries empty flatcars. |
+
+The [freight profile](js/cities/megacity-freight.js) and passenger line share [curve sampling and timetable calculations](js/cities/megacity-rail.js). The freight train follows a fixed schedule. The factories, lifting equipment and cargo changes are a visual simulation. The cranes run their own cycles, and the yard sidings have stationary wagons. There is no resource economy or dispatch system. The main world selector and portfolio are unchanged.
+
+**Next** · After freight review, build the expressway connection. Follow the old trade road, braid the ramps around a station, then take one lane into a building at a different street level. Test merges and clearances before adding road traffic.
+
+## Phase 4A · Line 01
 
 [Ride the monorail](docs/megacity-terrain.html#transit) · [Open the offline viewer](docs/Megacity-Streets.html) · [See the line map](docs/megacity-terrain.html#linemap) · [Look out the front window](docs/megacity-terrain.html#cab)
 
@@ -16,7 +34,7 @@ The preview starts on the approach to Rim Exchange. The 17.83 km guideway covers
 
 **Keep the city continuous.** Build out from actual roads, turn with the contours and leave space for waterways, steep ground and the guideway. The [growth generator](js/cities/megacity-growth.js) adds 9,237 buildings in the Transit view, including the neighborhoods at either end. With the current seed, 20.7% of new buildings lie within 10° of a cardinal axis. Along the rail line, the greatest sampled distance to a new building center is 193.3 m. This samples every 100 m where shoreline clearance exceeds 20 m. Both measurements describe this corridor only.
 
-**Scope.** This is a separate Cyberspace preview. The new side streets show the shape of future neighborhoods. They do not yet support vehicle routing. Freight, expressway junctions, other districts and integration with the main world selector follow the passenger-line review. The earlier phase tabs preserve the less developed studies for comparison.
+**Scope.** This is a separate Cyberspace preview. The new side streets show the shape of future neighborhoods. They do not yet support vehicle routing. The passenger service is available under 04A Rail. The freight service is available under 04B Freight. The earlier phase tabs preserve the less developed studies for comparison.
 
 ## Phase 3 · Garden district
 
@@ -198,7 +216,7 @@ Use one 3D centerline for the guideway, vehicle positions and camera targets. Sa
 | 1 · Geography · Approved | Inspect the terrain, river forks, settlement sites and crossing locations in the flyable preview | The three centers have distinct shapes and reasons to occupy their sites. |
 | 2 · Streets · Approved | Lay out old hillside lanes, river crossings, contour roads and frontage parcels around the three centers | The routes follow natural grades and leave room for stairs and future stations. |
 | 3 · Pilot · Approved | Fit the 3 km disk into a 3.6 × 3.6 km valley pilot and build the old market along its rim | A continuous route reaches every level in the section. All three terraces overlook the lawn. Check the openings into downtown and all three entrances from the market. |
-| 4 · Movement · Passenger line in review | One operating monorail corridor through the pilot, then the freight and expressway connections | Train tracking works through internal bends, grades, portals and junctions. |
+| 4 · Movement · Freight in review | One operating monorail corridor through the pilot, then the freight and expressway connections | Train tracking works through internal bends, grades, portals and junctions. |
 | 5 · Growth | Extend the successful street and parcel rules to the remaining districts | No mirrored district copies. Housing thins toward the edge and clusters around stations. The stacked area check passes. |
 | 6 · Detail and performance | Shop bays, roof services, industrial transfers, neighborhood silhouettes and distance-based detail | Compare the same flythrough in normal and reduced detail, then verify the phone view and switching worlds. |
 
@@ -207,6 +225,8 @@ Use one 3D centerline for the guideway, vehicle positions and camera targets. Sa
 **Pilot and transit review** · Show a map with buildings hidden, a low flight up the market route, and a train-follow clip. Change the layout here before repeating it across 900 km².
 
 ## Implementation checks
+
+- [x] Run `node tests/megacity-freight.mjs` for the freight route, station grades, wagon alignment, clearance through each shed, tunnel mask, crossing order and cargo changes.
 
 - [x] Run `node tests/megacity-monorail.mjs` to check the [rail centerline and clock](js/cities/megacity-monorail.js), level stops, bogie positions, station portals, terrain clearance, dry support sites, reproducibility, orientation and distances between neighborhoods.
 - [ ] Integrate the branch streets with the routable graph and validate all road junctions before adding road traffic. Recheck the swept clearance of trains and bridge stays on any route change.

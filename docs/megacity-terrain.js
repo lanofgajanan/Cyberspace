@@ -1,3 +1,5 @@
+import { freightViews } from "./megacity-freight.js";
+import { cutUniforms, boreShader } from "./megacity-freight-track.js";
 import { rideController, rideViews } from "./megacity-ride.js";
 import * as T from "../map/vendor/three.js";
 import {
@@ -25,8 +27,8 @@ scene.background = new T.Color(0x03070a);
 const terrainLayers = { models: true, labels: true, contours: true, slope: false, routes: false };
 const streetLayers = { roads: true, paths: true, plots: true, models: false, labels: true, contours: false };
 const transitLayers = { buildings: true, guideway: true, streetsLayer: true };
-let ride;
-const tracking = () => view === "cab" || view === "transit";
+let ride, passenger, freight;
+const tracking = () => ["cab", "transit", "freight", "haulcab"].includes(view);
 const districtLayers = { deck: true, offices: true, homes: true, supports: true };
 const districtIds = new Set(
   Array.from(document.querySelectorAll(".phase-three [data-view]"), (b) => b.dataset.view),
@@ -87,6 +89,7 @@ function geography() {
   geo.computeVertexNormals();
   const mat = new T.ShaderMaterial({
     uniforms: {
+      ...cutUniforms,
       district: { value: false },
       section: { value: false },
       contours: { value: true },
@@ -102,13 +105,14 @@ function geography() {
     varying vec3 p,n;
     varying float bank;
     uniform bool contours,slope,section,district;
+    ${boreShader}
     float line(float value,float size){
       float d=abs(fract(value+.5)-.5), w=max(.0001,fwidth(value));
       return (1.-smoothstep(0.,size*w,d))*(1.-smoothstep(.28,.85,w));
     }
     float hash(vec2 q){return fract(52.982*fract(dot(q,vec2(.06711,.00584))));}
     void main(){
-      if(section && p.z>210.)discard;
+      if((section && p.z>210.) || insideRail(p))discard;
       float edge=max(abs(p.x),abs(p.z));
       float erosion=smoothstep(13400.,15000.,edge);
       if(erosion>hash(floor(p.xz/33.)))discard;
@@ -128,7 +132,7 @@ function geography() {
         float dist=length(p.xz);
         col*=.12+.13*smoothstep(1440.,1560.,dist);
         col+=vec3(.006,.027,.032)*line(p.y/12.,.8)*smoothstep(.2,2.,p.y);
-        col*=1.-.90*smoothstep(1800.,9400.,dist);
+        col*=1.-(freightView?.46:.90)*smoothstep(1800.,9400.,dist);
       }
       if(bank<0.){
         col=vec3(.005,.084,.155)+vec3(.012,.16,.22)*exp(bank/130.);
@@ -153,10 +157,13 @@ function geography() {
       wall,
       new T.ShaderMaterial({
         side: T.DoubleSide,
+        uniforms: cutUniforms,
         vertexShader: `varying vec3 p; void main(){p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
         fragmentShader: `
     varying vec3 p;
+    ${boreShader}
     void main(){
+      if(insideRail(p))discard;
       float fade=smoothstep(-1800.,220.,p.y);
       float band=fract(p.y/84.);
       float rib=fract((p.z+p.x*.23)/52.);
@@ -341,6 +348,7 @@ const streetViews = {
 };
 const views = {
   ...rideViews,
+  ...freightViews,
   ...streetViews,
   wide: [
     [6000, 25700, 28200],
@@ -410,20 +418,27 @@ function render() {
   if (tracking()) ride.track(camera, view);
   camera.updateMatrixWorld();
   const inRide = layers === transitLayers;
+  const isFreight = inRide && ride === freight;
+  cutUniforms.freightView.value = isFreight;
   const pilot = layers === districtLayers || inRide;
   if (inRide) {
     ride.town.visible = layers.buildings;
     ride.streetsGroup.visible = layers.streetsLayer;
-    if (view === "linemap") ride.labels(camera, w, h);
+    if (view === "linemap" || view === "freightmap") ride.labels(camera, w, h);
     ride.rail.visible = layers.guideway;
+    if (isFreight) {
+      passenger.town.visible = passenger.streetsGroup.visible = layers.streetsLayer;
+      passenger.rail.visible = layers.guideway;
+    }
   }
   if (study) study.marketWalks.visible = pilot && (!inRide || layers.streetsLayer);
   if (study)
     for (const [key, layer] of Object.entries(study.layers))
       layer.visible = pilot ? key !== "plots" && (!inRide || layers.streetsLayer) : !!layers[key];
   if (district) {
-    district.ground.visible = pilot && (!inRide || layers.buildings);
-    district.upper.visible = pilot && (inRide ? layers.buildings : layers.deck);
+    district.ground.visible = pilot && (!inRide || (isFreight ? layers.streetsLayer : layers.buildings));
+    district.upper.visible =
+      pilot && (isFreight ? layers.streetsLayer : inRide ? layers.buildings : layers.deck);
     district.homes.visible = inRide || !!layers.homes;
     district.structure.visible = inRide || !!layers.supports;
     district.offices.visible = inRide || !!layers.offices;
@@ -481,6 +496,9 @@ function render() {
 const clamp = T.MathUtils.clamp;
 const wideFactor = (aspect) => clamp(1.23 / aspect, 1, 2.12);
 function referenceFit(id, aspect) {
+  if (id === "freightmap") return clamp(1.48 / aspect, 1, 3.65);
+  if (id === "gorge") return clamp(1.37 / aspect, 1, 3.0);
+  if (["shafts", "mill", "furnaces", "riverhaul"].includes(id)) return clamp(1.1 / aspect, 1, 2.24);
   if (id === "linemap") return clamp(1.38 / aspect, 1, 3.6);
   if (["exchange", "viaduct", "corridor", "terminus"].includes(id)) return clamp(0.94 / aspect, 1, 1.95);
   if (id === "district" || id === "lift") return clamp(1.32 / aspect, 1, 2.5);
@@ -539,9 +557,10 @@ function legend() {
 }
 function select(id, index = 0, reset = false) {
   stop = index;
-  view = districtIds.has(id) || Object.hasOwn(views, id) ? id : "transit";
+  view = districtIds.has(id) || Object.hasOwn(views, id) ? id : "freight";
   const inDistrict = districtIds.has(view);
-  const inRide = Object.hasOwn(rideViews, view);
+  const isFreight = Object.hasOwn(freightViews, view);
+  const inRide = isFreight || Object.hasOwn(rideViews, view);
   const streets = Object.hasOwn(streetViews, view);
   if ((streets || inDistrict || inRide) && !study) study = buildStreetStudy(scene);
   if ((inDistrict || inRide) && !district) {
@@ -549,11 +568,24 @@ function select(id, index = 0, reset = false) {
     scene.add(district.ground, district.upper);
     stops = districtViews(district);
   }
-  if (inRide && !ride) ride = rideController(scene, study.network, render, renderer);
+  const next = isFreight ? freight : passenger;
+  if (ride && (!inRide || ride !== next)) ride.select(null);
+  if (inRide && !passenger) passenger = rideController(scene, study.network, render, renderer);
+  if (isFreight && !freight) freight = rideController(scene, study.network, render, renderer, true);
+  ride = isFreight ? freight : passenger;
+  if (passenger) {
+    passenger.root.visible = inRide;
+    if (isFreight) passenger.marker.visible = passenger.overview.visible = false;
+  }
+  document.body.classList.toggle("freight", isFreight);
+  $("#buildings").textContent = isFreight ? "Factories" : "Buildings";
+  $("#guideway").textContent = isFreight ? "Tracks" : "Rail & stops";
+  $("#streetsLayer").textContent = isFreight ? "Districts" : "Streets";
   document.body.classList.toggle("riding", inRide);
   document.body.classList.toggle("tracking", tracking());
   $("#ride").hidden = !inRide;
-  ride?.select(view, reset);
+  if (inRide) ride.select(view, reset);
+  else $("#stationLabels").hidden = true;
   layers = inRide ? transitLayers : inDistrict ? districtLayers : streets ? streetLayers : terrainLayers;
   document.body.classList.toggle("district", inDistrict);
   $("#lift").hidden = view !== "lift";
@@ -562,7 +594,7 @@ function select(id, index = 0, reset = false) {
   $("#stops").hidden = count < 2;
   if (count) $("#stops output").textContent = stop + 1 + " / " + count;
   camera.fov = tracking()
-    ? view === "cab"
+    ? view === "cab" || view === "haulcab"
       ? 74
       : 57
     : ["terraces", "under", "bazaar"].includes(view)
@@ -579,7 +611,16 @@ function select(id, index = 0, reset = false) {
       b.setAttribute(
         "aria-pressed",
         String(
-          b.dataset.phase === (inRide ? "transit" : inDistrict ? "district" : streets ? "streets" : "terrain"),
+          b.dataset.phase ===
+            (isFreight
+              ? "freight"
+              : inRide
+                ? "transit"
+                : inDistrict
+                  ? "district"
+                  : streets
+                    ? "streets"
+                    : "terrain"),
         ),
       ),
     );
