@@ -159,6 +159,25 @@ export function wireUI(getSceneObjects, cameraControls, replay, camera, renderer
     if (topbarSeed) topbarSeed.textContent = city.seed === "AUTHORED" ? "AUTHORED" : `SEED ${city.seed}`;
     if (topbarStatus) topbarStatus.textContent = city.status || "WORLD ONLINE";
 
+    if (city.id === "megacity" && window.innerWidth <= 760) {
+      inspectorPanel.classList.remove("inspector--open-mobile");
+    }
+    const views = document.getElementById("district-views");
+    views.replaceChildren();
+    document.getElementById("district-controls").hidden = !city.camera?.presets;
+    for (const [name, preset] of Object.entries(city.camera?.presets ?? {})) {
+      if (["overview", "street", "isometric"].includes(name)) continue;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ctl-btn";
+      btn.textContent = name;
+      btn.addEventListener("click", () => {
+        jumpToView(name, preset);
+        btn.blur();
+      });
+      views.append(btn);
+    }
+
     // Update relevant tab visibility hints
     const glitchRail = document.getElementById("rail-glitch");
     if (glitchRail) {
@@ -189,25 +208,26 @@ export function wireUI(getSceneObjects, cameraControls, replay, camera, renderer
     if (buildingMesh) buildingMesh.visible = visible;
   });
 
-  // Road network (Line view)
+  // Wireframe (Line view)
   wireSwitchToggle("layer-roads-toggle", (visible) => {
     const { lineView } = getObjects();
-    if (lineView) lineView.visible = visible;
+    if (lineView) lineView.visible = visible && !showingDots;
   });
 
   // Dot View vs Edge View
+  const layerOn = name => document.getElementById(`layer-${name}-toggle`).getAttribute("aria-pressed") === "true";
   let showingDots = false;
   wireSwitchToggle("view-toggle", (visible) => {
     const { lineView, sparseDotView, ensureDenseDotView, DENSE_DOT_ZOOM_THRESHOLD } = getObjects();
     showingDots = visible;
-    if (lineView) lineView.visible = !showingDots;
+    if (lineView) lineView.visible = !showingDots && layerOn("roads");
     if (sparseDotView) sparseDotView.visible = showingDots;
     if (showingDots && cameraControls.getRadius() < DENSE_DOT_ZOOM_THRESHOLD && ensureDenseDotView) {
       ensureDenseDotView().visible = true;
     }
   });
 
-  // Traffic flow (Megacity center vectors)
+  // Traffic and rail flow
   wireSwitchToggle("layer-traffic-toggle", (visible) => {
     const { trafficLine } = getObjects();
     if (trafficLine) trafficLine.visible = visible;
@@ -215,10 +235,8 @@ export function wireUI(getSceneObjects, cameraControls, replay, camera, renderer
 
   // Blackwall boundary (Megacity)
   wireSwitchToggle("layer-blackwall-toggle", (visible) => {
-    const { blackwallLine, blackwallMesh, blackwallGroundMesh } = getObjects();
+    const { blackwallLine } = getObjects();
     if (blackwallLine) blackwallLine.visible = visible;
-    if (blackwallMesh) blackwallMesh.visible = visible;
-    if (blackwallGroundMesh) blackwallGroundMesh.visible = visible;
   });
 
   // Glitch cubes toggle
@@ -231,24 +249,13 @@ export function wireUI(getSceneObjects, cameraControls, replay, camera, renderer
     }
   });
 
-  // Terrain heatmap & slope diagnostic layers
-  wireSwitchToggle("terrain-heatmap-toggle", (visible) => {
-    const { heatmapView } = getObjects();
-    if (heatmapView) heatmapView.visible = visible;
-  });
-
-  wireSwitchToggle("terrain-slope-toggle", (visible) => {
-    const { slopeView } = getObjects();
-    if (slopeView) slopeView.visible = visible;
-  });
-
   // =========================================================================
   // 4. Viewport Quick Controls
   // =========================================================================
   const camCenterBtn = document.getElementById("cam-center-btn");
   if (camCenterBtn) {
     camCenterBtn.addEventListener("click", () => {
-      cameraControls.applyPreset("overview");
+      jumpToView("overview");
     });
   }
 
@@ -274,10 +281,19 @@ export function wireUI(getSceneObjects, cameraControls, replay, camera, renderer
   }
 
   // Camera Presets
+  function jumpToView(name, preset) {
+    replay.stop();
+    cameraControls.clearReplayPose();
+    if (preset?.follow && !layerOn("traffic")) document.getElementById("layer-traffic-toggle").click();
+    const follow = preset?.follow ? getObjects().follow?.(preset) : null;
+    cameraControls.applyPreset(name, false, follow);
+    if (window.innerWidth <= 760) inspectorPanel.classList.remove("inspector--open-mobile");
+    syncNavModeUI();
+  }
   function wirePreset(id, name) {
     const btn = document.getElementById(id);
     if (btn) {
-      btn.addEventListener("click", () => cameraControls.applyPreset(name));
+      btn.addEventListener("click", () => jumpToView(name));
     }
   }
   wirePreset("preset-overview", "overview");
@@ -540,6 +556,7 @@ export function wireUI(getSceneObjects, cameraControls, replay, camera, renderer
 
   wireSlider("fog-slider", (v) => {
     const objects = getObjects();
+    if (objects.setFog) return objects.setFog(v);
     if (!objects.scene || !objects.scene.fog) return;
     objects.scene.fog.near = 170 + (1 - v) * 2000;
     objects.scene.fog.far = 950 + (1 - v) * 4000;
@@ -683,7 +700,13 @@ export function wireUI(getSceneObjects, cameraControls, replay, camera, renderer
       objects.streakMat.color.setScalar(parseFloat(streakEl.value));
     }
     const fogEl = document.getElementById("fog-slider");
-    if (fogEl && objects.scene && objects.scene.fog) {
+    if (objects.buildingMesh) objects.buildingMesh.visible = layerOn("structures");
+    if (objects.trafficLine) objects.trafficLine.visible = layerOn("traffic");
+    if (objects.blackwallLine) objects.blackwallLine.visible = layerOn("blackwall");
+    if (objects.lineView) objects.lineView.visible = !showingDots && layerOn("roads");
+    if (objects.sparseDotView) objects.sparseDotView.visible = showingDots;
+    if (fogEl && objects.setFog) objects.setFog(parseFloat(fogEl.value));
+    else if (fogEl && objects.scene && objects.scene.fog) {
       const v = parseFloat(fogEl.value);
       objects.scene.fog.near = 170 + (1 - v) * 2000;
       objects.scene.fog.far = 950 + (1 - v) * 4000;

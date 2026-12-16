@@ -62,7 +62,7 @@ There is otherwise no build pipeline:
 * No framework
 * No build configuration
 
-The only external dependency is **Three.js**, loaded through the import map in `index.html` from a CDN.
+The viewer and map editor share the checked-in **Three.js** r160 module at `map/vendor/three.js`. The interface uses fallback fonts when Google Fonts is unavailable.
 
 The project can therefore be deployed directly to GitHub Pages or another static host.
 
@@ -78,21 +78,20 @@ The original procedural city generator.
 
 It generates the city from the procedural road, block and building systems, including the rotated downtown grid and density falloff toward the outskirts.
 
-### Megacity — Vertical Slice
+### Megacity
 
-A deterministic, terrain-first vertical slice intended as the foundation for the larger megacity.
+Open [Megacity locally](http://localhost:8000/?city=megacity) after starting the server above, or choose **Megacity** in the World Inspector. The default world remains Legacy.
 
-It currently contains:
+This first build reserves a 30 × 30 km square. Three stacked districts occupy 45.5% of the combined footprint of nine residential and corporate neighborhoods. The six surrounding neighborhoods have lower blocks and open lots. This percentage excludes the industrial belt, transport corridors between districts and undeveloped terrain.
 
-* Six terraced terrain shelves
-* An authored City Center
-* Animated center traffic lines
-* The red-edged Blackwall boundary
-* Seeded terrain generation
-* Chunk / worker readiness diagnostics
-* Generation state reporting
+* **Overview** frames three corporate towers around one plaza. **High line** looks through a building carrying the expressway and monorail. **Sky decks** shows the raised street grid.
+* **Fracture** and **River** show the two crossings. **Foundry** and **Freight** show the outer factories and loading yards. **Track train** follows a freight locomotive. Orbit or zoom to change the angle, then pan, fly or pick another view to release it.
+* **Orbital** frames one of five satellites. **Full map** shows the perimeter and space reserved for future districts.
+* Fly with WASD and hold Shift for a faster crossing. At the default speed setting, Megacity flight reaches about 330 m/s, or 1,980 m/s with Shift.
 
-The older outer districts are intentionally absent while they're being rebuilt, and Phase 2 roads are not currently active.
+Cars, monorails and freight trains follow three fixed circuits. Junction routing, deliveries, production and building interiors are future work. The renderer batches architecture and traffic and animates the river on the GPU. Sustained low frame rates reduce pixel density, facade detail, distant vehicle detail and river particles. Sustained recovery restores full detail.
+
+Run `node tests/megacity.mjs` to check the layout, tower orientation, deterministic generation, circuit continuity and sampled vehicle clearance.
 
 ### Soviet Brutalist City
 
@@ -303,7 +302,11 @@ js/
 │   ├── legacy.js
 │   │   └── Legacy procedural city profile
 │   ├── megacity.js
-│   │   └── Megacity vertical slice profile
+│   │   └── Megacity profile and named camera views
+│   ├── megacity-layout.js
+│   │   └── World geometry, districts and landmarks
+│   ├── megacity-transit.js
+│   │   └── Elevated guideways and route sampling
 │   └── soviet.js
 │       └── Soviet Brutalist city generator and profile
 │
@@ -339,6 +342,9 @@ js/
 │   └── Converts line/fill data into vertical streak
 │       dot-shader visuals
 │
+├── megacity-scene.js
+│   └── Megacity rendering, animated rail and road traffic, particle river
+│
 ├── scene-builder.js
 │   └── Converts generated data into Three.js GPU objects
 │       using instanced meshes and merged line batches
@@ -355,9 +361,6 @@ js/
 │
 ├── lifecycle.js
 │   └── Explicit init / update / dispose world lifecycle
-│
-├── megacity-generator.js
-│   └── Seeded terrace + vertical-slice generator
 │
 ├── SKILL.md
 │   └── Comprehensive architecture and engineering guide for devs & AI
@@ -457,7 +460,6 @@ The HUD exposes several runtime values:
 * Generation time
 * Chunk readiness
 * Worker readiness
-* Seeded terrain state
 
 Generation is also staged during mode changes.
 
@@ -522,8 +524,6 @@ The procedural systems use seeded generation.
 
 That means a given seed can reproduce the same generated world state rather than producing a completely different city on every run.
 
-This is especially important for the Megacity vertical slice, where terrain and generation state are exposed through diagnostics.
-
 Deterministic generation also makes procedural changes easier to debug because the same input can be regenerated repeatedly.
 
 The Soviet Brutalist city takes determinism a step further: it uses zero randomness and authored coordinate tables, making it perfectly reproducible and symmetric across every run.
@@ -572,9 +572,7 @@ Import/module path errors are a more likely cause than a fundamental procedural-
 
 **Active WIP**
 
-The current implementation has the core procedural city, Soviet brutalist city, modular cities subsystem, world profiles, explicit scene lifecycle, deterministic megacity terrain, camera replay system, runtime diagnostics and GPU-conscious rendering architecture in place.
-
-The **Megacity Vertical Slice** is the current foundation for expanding the world with additional districts, roads, structures and visual effects.
+The current implementation has the core procedural city, Soviet brutalist city, modular cities subsystem, world profiles, explicit scene lifecycle, camera replay system, runtime diagnostics and GPU-conscious rendering architecture in place.
 
 ---
 

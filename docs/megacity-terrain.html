@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Megacity · Line 01</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #e8f5f4;
+        --aqua: #8ff4e1;
+        --muted: #a1b5ba;
+        --rule: #284149;
+        --mono: 12px/1.4 ui-monospace, monospace;
+      }
+      body {
+        margin: 0;
+        background: #03070a;
+        color: var(--ink);
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: 1px solid transparent;
+        background: none;
+        padding: 8px 13px;
+        border-radius: 4px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:hover {
+        border-color: #577880;
+      }
+      button[aria-pressed="true"] {
+        color: #041412;
+        background: var(--aqua);
+      }
+      button:focus-visible,
+      canvas:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: -2px;
+      }
+      header,
+      footer,
+      .row,
+      nav,
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        background: #081014;
+        justify-content: space-between;
+        padding: 14px 2.6vw;
+        border-bottom: 1px solid var(--rule);
+      }
+      footer {
+        border-bottom: 0;
+        border-top: 1px solid var(--rule);
+      }
+      header strong,
+      .mono,
+      .key {
+        font: var(--mono);
+        letter-spacing: 0.09em;
+      }
+      header strong {
+        font-size: 14px;
+        color: var(--aqua);
+        letter-spacing: 0.17em;
+      }
+      header .row {
+        gap: 16px;
+      }
+      header .mono,
+      .key {
+        color: var(--muted);
+      }
+      .tools {
+        font-size: 13px;
+        gap: 5px;
+      }
+      .tools button {
+        border-color: var(--rule);
+        padding: 6px 11px;
+      }
+      .tools button[aria-pressed="true"] {
+        color: var(--aqua);
+        border-color: #40716b;
+        background: #132d2b;
+      }
+      main {
+        position: relative;
+        min-height: 340px;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        touch-action: none;
+        cursor: grab;
+        outline: 0;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      #info,
+      #status,
+      .help,
+      .key {
+        position: absolute;
+        pointer-events: none;
+        text-shadow:
+          0 1px 5px #000,
+          0 0 12px #000;
+        z-index: 2;
+      }
+      #info {
+        left: 2.6vw;
+        top: 4%;
+        width: min(310px, 33vw);
+      }
+      #info::before {
+        content: "";
+        position: absolute;
+        inset: -70px -45px -30px -60px;
+        background: radial-gradient(ellipse at 36% 50%, #020609d9 20%, #02060999 50%, transparent 74%);
+        z-index: -1;
+        filter: blur(8px);
+      }
+      #info .mono {
+        color: var(--aqua);
+      }
+      h1 {
+        font-size: clamp(28px, 3.3vw, 52px);
+        letter-spacing: -0.045em;
+        line-height: 1.1;
+        margin: 0.22em 0;
+        font-weight: 540;
+      }
+      p {
+        margin: 0;
+        color: #c3d7da;
+        font-size: 15px;
+      }
+      #status {
+        right: 2.6vw;
+        top: 4%;
+        text-align: right;
+        color: #bfd3d7;
+        white-space: pre;
+        line-height: 1.9;
+      }
+      .help {
+        left: 2.6vw;
+        bottom: 3%;
+        color: #c2d1d3;
+        background: #050b0eb8;
+        padding: 6px 8px;
+        font: var(--mono);
+      }
+      .key {
+        right: 2.6vw;
+        bottom: 4%;
+        text-align: right;
+      }
+      #tags {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .tag {
+        position: absolute;
+        left: 0;
+        top: 0;
+        font:
+          11px/1.5 ui-monospace,
+          monospace;
+        color: #ffe3ac;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+        transform: translate(-50%, calc(-100% - 24px));
+        padding: 2px 6px;
+        background: #080d10d9;
+      }
+      .tag::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        height: 21px;
+        border-left: 1px solid #ffd999a1;
+      }
+      .tag::before {
+        content: "";
+        position: absolute;
+        top: calc(100% + 20px);
+        left: calc(50% - 2px);
+        width: 5px;
+        height: 5px;
+        border-radius: 100%;
+        background: #ffdb96;
+        box-shadow: 0 0 8px #ffc575;
+      }
+      .dimension {
+        color: #b2fff2;
+        background: #081619f2;
+      }
+      .dimension::after {
+        border-color: #99f1dd;
+      }
+      .dimension::before {
+        background: #99f1dd;
+        box-shadow: 0 0 6px #99f1dd;
+      }
+      #reset {
+        font: var(--mono);
+        color: #c3d9d9;
+        border-color: #344b51;
+      }
+      .touch {
+        display: none;
+      }
+      @media (max-width: 1000px) {
+        nav {
+          gap: 1px;
+        }
+        button {
+          padding: 8px;
+        }
+        footer {
+          padding: 10px;
+        }
+        header .mono {
+          display: none;
+        }
+        .key {
+          display: none;
+        }
+      }
+      @media (max-width: 760px) {
+        header {
+          padding: 10px 12px;
+          gap: 7px;
+        }
+        header .row {
+          gap: 7px;
+        }
+        header strong {
+          font-size: 12px;
+        }
+        .tools {
+          font-size: 12px;
+          gap: 3px;
+        }
+        .tools button {
+          padding: 6px;
+        }
+        #info {
+          left: 14px;
+          top: 14px;
+          width: 70vw;
+        }
+        p {
+          font-size: 13px;
+          max-width: 290px;
+        }
+        .mono,
+        #status {
+          font-size: 10px;
+        }
+        #status {
+          top: auto;
+          bottom: 47px;
+          left: 14px;
+          text-align: left;
+        }
+        footer {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 4px;
+        }
+        nav {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          font-size: 12px;
+        }
+        #reset {
+          height: 100%;
+          padding: 6px;
+          font-size: 11px;
+        }
+        .help {
+          left: 10px;
+          max-width: 95%;
+          font-size: 10px;
+        }
+        .touch {
+          display: inline;
+        }
+        .desk {
+          display: none;
+        }
+        .tag {
+          font-size: 9px;
+        }
+        .tools {
+          margin-left: auto;
+        }
+      }
+      @media (max-width: 760px) {
+        nav button {
+          padding: 8px 1px;
+        }
+      }
+      @media (max-width: 399px) {
+        nav {
+          font-size: 10px;
+        }
+        #reset {
+          font-size: 10px;
+          padding: 3px;
+        }
+        .tools button {
+          padding: 6px 2px;
+        }
+      }
+      @media (max-width: 520px) {
+        .tools {
+          margin: 0;
+          width: 100%;
+        }
+        .tools button {
+          flex: 1;
+        }
+        header .mono {
+          display: inline;
+          font-size: 10px;
+          margin-left: auto;
+        }
+        header .row {
+          width: 100%;
+        }
+      }
+      [hidden],
+      body:not(.streets) .phase-two,
+      body:not(.district) .phase-three,
+      body:not(.riding) .phase-four,
+      body.riding :is(.phase-one, #models, #labels, #contours, .key, #status),
+      body.tracking :is(.help, #caption),
+      body.district :is(.phase-one, #models, #labels, #contours),
+      body.streets .phase-one {
+        display: none;
+      }
+      .phases {
+        gap: 3px;
+      }
+      .phases button {
+        border: 0;
+      }
+      .phases button[aria-pressed="true"] {
+        background: #94f2de;
+        color: #051416;
+      }
+      :is(#travel, #lift) {
+        position: absolute;
+        bottom: 10%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px 18px;
+        background: #071015e6;
+        color: #ffdc88;
+        font: var(--mono);
+        width: min(460px, 92%);
+        border: 1px solid #355356;
+        border-radius: 6px;
+      }
+      :is(#travel, #lift):not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      :is(#travel, #lift) input {
+        accent-color: #ffcd60;
+        min-width: 40px;
+        flex: 1;
+      }
+      :is(#travel, #lift) output {
+        min-width: 62px;
+        text-align: right;
+      }
+      @media (max-width: 980px) {
+        header .row {
+          gap: 7px;
+        }
+        header .tools button {
+          padding: 6px;
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 760px) {
+        header .row {
+          width: 100%;
+        }
+        header > .tools {
+          width: 100%;
+          margin: 0;
+        }
+        header > .tools button {
+          flex: 1;
+          padding: 6px 1px;
+        }
+        nav:is(.phase-two, .phase-three) {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          font-size: 11px;
+        }
+        :is(#travel, #lift) {
+          bottom: 94px;
+        }
+      }
+      @media (max-width: 400px) {
+        header .row {
+          gap: 4px;
+        }
+        .phases {
+          width: auto;
+        }
+        header .tools button {
+          font-size: 11px;
+          white-space: nowrap;
+        }
+        nav:is(.phase-two, .phase-three) {
+          font-size: 10px;
+        }
+      }
+      body.map-only {
+        --background: #051317;
+        --foreground: #d7f9f5;
+        --viz-series-1: #3eabeb;
+        --viz-series-2: #ffce74;
+        --viz-series-3: #ff9065;
+      }
+      body.map-only canvas {
+        cursor: default;
+        touch-action: auto;
+      }
+      #stops:not([hidden]) {
+        display: flex;
+        gap: 6px;
+        margin-top: 12px;
+        pointer-events: auto;
+        align-items: center;
+      }
+      #stops button {
+        border-color: #42655e;
+        background: #06161aeb;
+        color: var(--aqua);
+        padding: 5px 12px;
+        font-size: 17px;
+      }
+      #stops output {
+        background: #06161adc;
+        color: var(--ink);
+        font: var(--mono);
+        padding: 8px;
+      }
+      .district .key {
+        background: #06161ae0;
+        padding: 5px 8px;
+      }
+      @media (max-width: 1050px) {
+        .phases button {
+          padding: 6px 5px;
+        }
+        .tools {
+          gap: 3px;
+        }
+      }
+      @media (max-width: 520px) {
+        header svg {
+          display: none;
+        }
+        .phases {
+          width: auto;
+          margin-left: auto;
+        }
+        header .row {
+          justify-content: space-between;
+        }
+        .phases button {
+          white-space: nowrap;
+        }
+        .district #info {
+          width: 78vw;
+        }
+      }
+      @media (max-width: 365px) {
+        header strong {
+          display: none;
+        }
+        .phases {
+          width: 100%;
+        }
+      }
+      #ride:not([hidden]) {
+        position: absolute;
+        bottom: 8%;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        width: min(700px, 91%);
+        align-items: center;
+        gap: 14px;
+        background: #071419ee;
+        padding: 9px 12px;
+        border: 1px solid #2e5355;
+        border-radius: 7px;
+        font: var(--mono);
+        color: #d2eeeb;
+        z-index: 4;
+      }
+      #ride button {
+        border: 1px solid #3d6869;
+        min-width: 44px;
+        padding: 8px 6px;
+        color: var(--aqua);
+      }
+      #ridePlay {
+        background: #18403e;
+        font-weight: 700;
+      }
+      #ride input {
+        accent-color: #ffce80;
+        min-width: 48px;
+        flex: 1;
+        cursor: pointer;
+      }
+      #ride output {
+        white-space: nowrap;
+        min-width: 62px;
+        text-align: right;
+        color: #ffda98;
+      }
+      #rideStatus {
+        font: var(--mono);
+        color: #ffda98;
+        margin-top: 9px;
+      }
+      .riding .help {
+        bottom: 1%;
+      }
+      .tracking canvas {
+        cursor: default;
+      }
+      .tracking #info {
+        width: auto;
+      }
+      @media (max-width: 940px) {
+        .riding .help {
+          display: none;
+        }
+        #ride:not([hidden]) {
+          bottom: 3%;
+          gap: 8px;
+        }
+        header .row {
+          width: 100%;
+        }
+        header .tools.phases {
+          margin-left: auto;
+        }
+        header > .tools {
+          margin: 0 auto;
+        }
+      }
+      @media (max-width: 580px) {
+        header strong,
+        header svg {
+          display: none;
+        }
+        header .tools.phases {
+          width: 100%;
+        }
+        .phases button {
+          flex: 1;
+          white-space: nowrap;
+          padding: 6px 2px;
+        }
+        nav.phase-four {
+          font-size: 10px;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        #ride:not([hidden]) {
+          gap: 5px;
+          font-size: 11px;
+          padding: 6px 7px;
+          width: 95%;
+        }
+        #ride button {
+          min-width: 35px;
+        }
+        #rideStatus {
+          font-size: 11px;
+        }
+      }
+      #stationLabels .stationJump {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        padding: 3px 6px;
+        background: #071419ef;
+        color: var(--aqua);
+        font: var(--mono);
+        border: 1px solid #51817e;
+        white-space: nowrap;
+        z-index: 3;
+      }
+      #stationLabels .stationJump:hover {
+        color: #ffdb98;
+        border-color: currentColor;
+      }
+      @media (max-width: 730px) {
+        #stationLabels .stationJump {
+          font-size: 10px;
+          padding: 3px 4px;
+        }
+      }
+    </style>
+  </head>
+  <body class="streets">
+    <header>
+      <div class="row">
+        <svg
+          viewBox="0 0 32 26"
+          width="32"
+          height="26"
+          fill="none"
+          stroke="#8ff4e1"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <path d="M1 21L11 3L22 21ZM9 21L20 3L31 21ZM12 16H19" />
+        </svg>
+        <strong>MEGACITY</strong>
+        <div class="tools phases" aria-label="Phase">
+          <button data-phase="terrain">01 Terrain</button>
+          <button data-phase="streets">02 Streets</button>
+          <button data-phase="district">03 District</button>
+          <button data-phase="transit">04 Transit</button>
+        </div>
+      </div>
+      <div class="tools" aria-label="Map layers">
+        <button class="phase-four" id="buildings">Buildings</button>
+        <button class="phase-four" id="guideway">Rail &amp; stops</button>
+        <button class="phase-four" id="streetsLayer">Streets</button>
+        <button class="phase-three" id="deck">Deck</button>
+        <button class="phase-three" id="offices">Offices</button>
+        <button class="phase-three" id="homes">Old town</button>
+        <button class="phase-three" id="supports">Supports</button>
+        <button class="phase-two" id="roads" aria-pressed="true">Roads</button>
+        <button class="phase-two" id="paths" aria-pressed="true">Paths</button>
+        <button class="phase-two" id="plots" aria-pressed="true">Plots</button>
+        <button id="models" aria-pressed="true">Models</button>
+        <button id="labels" aria-pressed="true">Places</button>
+        <button id="contours" aria-pressed="true">Contours</button>
+        <button class="phase-one" id="slope" aria-pressed="false">Slope</button>
+        <button class="phase-one" id="routes" aria-pressed="false">Routes</button>
+      </div>
+    </header>
+    <main>
+      <canvas
+        aria-label="Interactive 3D terrain. Drag to orbit, scroll to zoom or fly with W A S D."
+        tabindex="0"
+      ></canvas>
+      <div id="tags"></div>
+      <div id="stationLabels" hidden></div>
+      <div id="info" aria-live="polite">
+        <div class="mono" id="kicker">30 × 30 KM</div>
+        <h1>River basin</h1>
+        <p id="caption">Loading city…</p>
+        <div id="rideStatus" class="phase-four" aria-live="off"></div>
+        <div id="stops" hidden>
+          <button aria-label="Previous viewpoint">←</button><output></output
+          ><button aria-label="Next viewpoint">→</button>
+        </div>
+      </div>
+      <div id="status" class="mono"></div>
+      <div id="ride" hidden>
+        <button id="ridePlay" aria-label="Pause train">Ⅱ</button>
+        <input
+          type="range"
+          min="0"
+          max="10000"
+          list="stationTicks"
+          aria-label="Train position from West Steps to North Station"
+        />
+        <datalist id="stationTicks"></datalist>
+        <output></output>
+        <button id="rideSpeed" aria-label="Change simulation speed" title="Change simulation speed">1×</button>
+      </div>
+      <label id="lift" hidden
+        >Lift deck
+        <input type="range" min="0" max="1700" value="950" aria-label="Raise the corporate deck in meters" />
+        <output></output>
+      </label>
+      <label id="travel" hidden
+        >Trade road
+        <input type="range" min="0" max="1000" value="507" aria-label="Position on the old trade road" />
+        <output></output>
+      </label>
+      <div class="help">
+        <span class="desk">Drag to orbit · Scroll to zoom · WASD to fly · Q/E down/up · Shift to boost</span
+        ><span class="touch">Drag to orbit · Pinch to zoom · Two fingers to move</span>
+      </div>
+      <div class="key">RIVER LEVEL &nbsp; 0 M</div>
+    </main>
+    <footer>
+      <nav class="phase-four" aria-label="Transit views">
+        <button data-view="transit">Follow train</button>
+        <button data-view="cab">Cab</button>
+        <button data-view="exchange">Market stop</button>
+        <button data-view="viaduct">Bridge</button>
+        <button data-view="corridor">Low Quay</button>
+        <button data-view="terminus">North</button>
+        <button data-view="linemap">Line map</button>
+      </nav>
+      <nav class="phase-three" aria-label="District views">
+        <button data-view="district">District</button>
+        <button data-view="bazaar">Market</button>
+        <button data-view="gates">Entrances</button>
+        <button data-view="openings">Openings</button>
+        <button data-view="terraces">Garden</button>
+        <button data-view="under">Underneath</button>
+        <button data-view="section">Section</button>
+        <button data-view="lift">Lift deck</button>
+      </nav>
+      <nav class="phase-two" aria-label="Street views">
+        <button data-view="streets">Network</button>
+        <button data-view="quays">Quays</button>
+        <button data-view="market">Market</button>
+        <button data-view="west">West Steps</button>
+        <button data-view="station">North Station</button>
+        <button data-view="crossing">Bridges</button>
+        <button data-view="trade">Follow road</button>
+      </nav>
+      <nav class="phase-one" aria-label="Terrain views">
+        <button data-view="wide" aria-pressed="true">Basin</button>
+        <button data-view="scale">Street</button>
+        <button data-view="skyline">Towers</button>
+        <button data-view="summit">Ridge</button>
+        <button data-view="delta">Confluence</button>
+        <button data-view="valley">Garden site</button>
+        <button data-view="rift">Fracture</button>
+        <button data-view="depth">Descent</button>
+      </nav>
+      <button id="reset">Reset ↺</button>
+    </footer>
+    <script type="module">
+      if (location.protocol === "file:") {
+        location.replace("./Megacity-Streets.html" + location.hash);
+      } else {
+        import("./megacity-viewer.js").catch(() => {
+          document.getElementById("caption").textContent =
+            "Unable to load this preview. Open Megacity-Streets.html directly.";
+        });
+      }
+    </script>
+  </body>
+</html>

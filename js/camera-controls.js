@@ -19,6 +19,8 @@ export function createCameraControls(camera, domElement, options) {
   let camRoll = 0;
   let targetRoll = 0;
 
+  let world, maxRadius = 3600;
+  let followTarget = null;
   let PAN_LIMIT = opts.panLimit || 330;
   let easeDecayRate = 10.5;
 
@@ -93,6 +95,7 @@ export function createCameraControls(camera, domElement, options) {
       targetPolar = Math.max(0.08, Math.min(Math.PI / 2 - 0.02, targetPolar));
     } else if (dragButton === 1 || dragButton === 2) {
       // Middle or right click: pan camera target in ground plane
+      followTarget = null;
       const panFactor = camRadius * 0.0014;
       const shiftX = (-Math.cos(camAzimuth) * dx + Math.sin(camAzimuth) * dy) * panFactor;
       const shiftZ = ( Math.sin(camAzimuth) * dx + Math.cos(camAzimuth) * dy) * panFactor;
@@ -121,7 +124,7 @@ export function createCameraControls(camera, domElement, options) {
     e.preventDefault();
     if (flying) return;
     targetRadius *= 1 + e.deltaY * 0.0012;
-    targetRadius = Math.max(8, Math.min(3600, targetRadius));
+    targetRadius = Math.max(8, Math.min(maxRadius, targetRadius));
     lastInputTime = performance.now();
   }, { passive: false });
 
@@ -141,11 +144,12 @@ export function createCameraControls(camera, domElement, options) {
     if (e.touches.length === 2) {
       const d = touchDist(e);
       targetRadius *= pinchDist / Math.max(1, d);
-      targetRadius = Math.max(8, Math.min(3600, targetRadius));
+      targetRadius = Math.max(8, Math.min(maxRadius, targetRadius));
       pinchDist = d;
 
       const mid = touchMidpoint(e);
       if (lastMidpoint) {
+        followTarget = null;
         const dx = mid.x - lastMidpoint.x;
         const dy = mid.y - lastMidpoint.y;
         const panFactor = camRadius * 0.0014;
@@ -241,8 +245,8 @@ export function createCameraControls(camera, domElement, options) {
     const u = (keysDown.Space ? 1 : 0) - (keysDown.ControlLeft || keysDown.ControlRight ? 1 : 0);
     // Shift = sprint acceleration
     const isSprinting = Boolean(keysDown.ShiftLeft || keysDown.ShiftRight);
-    const sprintMult = isSprinting ? 2.8 : 1.0;
-    const sp = FLY_SPEED_BASE * flySpeedScale * sprintMult * (dt * 60);
+    const sprintMult = isSprinting ? (world ? 6 : 2.8) : 1.0;
+    const sp = FLY_SPEED_BASE * (world?.flyMultiplier ?? 1) * flySpeedScale * sprintMult * (dt * 60);
 
     const desiredVelX = (fwd.x * f + right.x * r) * sp;
     const desiredVelY = (fwd.y * f + u) * sp;
@@ -266,6 +270,7 @@ export function createCameraControls(camera, domElement, options) {
   function setFlyMode(enabled) {
     if (enabled === flying) return;
     if (enabled) {
+      followTarget = null;
       // Start from wherever the orbit camera currently is, facing the
       // point it was already looking at — no jump on entry.
       flyPos.x = camera.position.x; flyPos.y = camera.position.y; flyPos.z = camera.position.z;
@@ -291,16 +296,31 @@ export function createCameraControls(camera, domElement, options) {
     }
   }
 
-  function applyPreset(name) {
-    const preset = typeof name === "string" ? PRESETS[name] : name;
+  function configureWorld(config, radius) {
+    const changedScale = world !== config;
+    world = config;
+    maxRadius = world?.maxRadius ?? 3600;
+    PAN_LIMIT = world?.panLimit ?? Math.max(430, radius || 0);
+    camera.far = world?.far ?? 4200;
+    camera.updateProjectionMatrix();
+    if (changedScale) {
+      clearKeys();
+      applyPreset("overview", true);
+    }
+  }
+
+  function applyPreset(name, instant = false, follow = null) {
+    const preset = typeof name === "string" ? world?.presets[name] ?? PRESETS[name] : name;
     if (!preset) return;
     if (flying) {
       setFlyMode(false);
     }
+    followTarget = follow;
     targetCamTarget.x = preset.target.x;
     targetCamTarget.y = preset.target.y;
     targetCamTarget.z = preset.target.z;
-    targetRadius = Math.max(8, Math.min(3600, preset.radius));
+    const aspectScale = preset.fitWidth ? Math.max(1, preset.fitWidth / camera.aspect) : 1;
+    targetRadius = Math.max(8, Math.min(maxRadius, preset.radius * aspectScale));
     targetPolar = Math.max(0.08, Math.min(Math.PI / 2 - 0.02, preset.polar));
 
     // Shortest angular arc interpolation for azimuth
@@ -309,6 +329,12 @@ export function createCameraControls(camera, domElement, options) {
     if (diff < -Math.PI) diff += twoPi;
     if (diff > Math.PI) diff -= twoPi;
     targetAzimuth = camAzimuth + diff;
+    if (instant) {
+      Object.assign(camTarget, targetCamTarget);
+      camRadius = targetRadius;
+      camAzimuth = targetAzimuth;
+      camPolar = targetPolar;
+    }
     resetRoll();
     lastInputTime = performance.now();
   }
@@ -326,6 +352,12 @@ export function createCameraControls(camera, domElement, options) {
   function applyPan(dt) {
     const f = (keysDown.KeyW || keysDown.ArrowUp ? 1 : 0) - (keysDown.KeyS || keysDown.ArrowDown ? 1 : 0);
     const r = (keysDown.KeyD || keysDown.ArrowRight ? 1 : 0) - (keysDown.KeyA || keysDown.ArrowLeft ? 1 : 0);
+    if (f || r) followTarget = null;
+    if (followTarget) {
+      const target = followTarget();
+      targetCamTarget.x = target.x;
+      targetCamTarget.z = target.z;
+    }
     const sp = camRadius * 0.01 * panSpeedScale;
     // camera sits at +sin(az), +cos(az) from camTarget, so "forward" points the opposite way
     const desiredX = (-Math.sin(camAzimuth) * f + Math.cos(camAzimuth) * r) * sp;
@@ -422,10 +454,10 @@ export function createCameraControls(camera, domElement, options) {
     setEase: (v) => { easeDecayRate = Math.max(2, Math.min(32, v * 65)); },
     applyPreset,
     resetRoll,
-    setPanLimit: value => { PAN_LIMIT = value; },
+    configureWorld,
     syncFromPose,
     getCamera: () => camera,
-    setReplayPose: (pose) => { replayPose = pose; },
+    setReplayPose: (pose) => { if (pose) followTarget = null; replayPose = pose; },
     clearReplayPose: () => { replayPose = null; },
   };
 }

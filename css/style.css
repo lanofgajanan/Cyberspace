@@ -616,6 +616,10 @@ select:focus-visible {
   margin-top: 12px;
 }
 
+#district-views .ctl-btn {
+  padding-inline: 3px;
+}
+
 .ctl-btn {
   min-height: 32px;
   padding: 4px 8px;

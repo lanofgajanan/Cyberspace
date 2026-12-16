@@ -1,0 +1,226 @@
+# Megacity v2 · Build the city around the hill
+
+## Phase 4 · Line 01 in review
+
+[Ride the monorail](docs/megacity-terrain.html#transit) · [Open the offline viewer](docs/Megacity-Streets.html) · [See the line map](docs/megacity-terrain.html#linemap) · [Look out the front window](docs/megacity-terrain.html#cab)
+
+The preview starts on the approach to Rim Exchange. The 17.83 km guideway covers 17.56 km between the first and last platform centers. The six-car train brakes into each station, waits eight seconds, then continues or reverses at the terminus. The clock runs at 1×, 4× or 12×. Drag the distance slider to pause and inspect any point on the outbound journey. Pick a station on the line map to jump to its approach. Camera tracking is automatic in Follow train and Cab. The other views allow orbit and free flight.
+
+| Stop | What to look for |
+| --- | --- |
+| West Steps | Housing follows the crooked hill lanes as the route leaves the western neighborhood. |
+| [Low Quay](docs/megacity-terrain.html#corridor) | Secondary streets branch from the old trade road. The line drops around the bluff before climbing toward the market. |
+| [Rim Exchange](docs/megacity-terrain.html#exchange) | An open station hall passes through the base of an apartment block at the market edge. |
+| East Bank | The line follows the river bend and turns out over the [cable-stayed bridge](docs/megacity-terrain.html#viaduct). |
+| [North Station](docs/megacity-terrain.html#terminus) | The last climb clears the elevated station forecourt. The return trip uses the opposite cab. |
+
+**Keep the city continuous.** Build out from actual roads, turn with the contours and leave space for waterways, steep ground and the guideway. The [growth generator](js/cities/megacity-growth.js) adds 9,237 buildings in the Transit view, including the neighborhoods at either end. With the current seed, 20.7% of new buildings lie within 10° of a cardinal axis. Along the rail line, the greatest sampled distance to a new building center is 193.3 m. This samples every 100 m where shoreline clearance exceeds 20 m. Both measurements describe this corridor only.
+
+**Scope.** This is a separate Cyberspace preview. The new side streets show the shape of future neighborhoods. They do not yet support vehicle routing. Freight, expressway junctions, other districts and integration with the main world selector follow the passenger-line review. The earlier phase tabs preserve the less developed studies for comparison.
+
+## Phase 3 · Garden district
+
+[Open the standalone district](docs/Megacity-Streets.html) or [fly the pilot](docs/megacity-terrain.html#district) on the local server. The preview opens on the 3 km disk. Use the arrows under the caption for additional viewpoints. Drag to orbit, scroll to zoom, or fly with WASD and Q/E. Reset restores the selected stop and the district layers.
+
+| Review stop | What to look for |
+| --- | --- |
+| [Market](docs/megacity-terrain.html#bazaar) | Compare both banks and the street under the west rim. Decide whether the shops feel close enough together. |
+| [Entrances](docs/megacity-terrain.html#gates) | Three lift shafts connect to the market roads. The south gallery bends along the rim to keep the support out of the channel. |
+| [Openings](docs/megacity-terrain.html#openings) | Inspect all five gaps. The first follows the old staircase. The second frames the apartment that stayed behind. |
+| [Garden](docs/megacity-terrain.html#terraces) | Look over the lawn from each of the three inward-facing terraces. |
+| [Underneath](docs/megacity-terrain.html#under) | Follow the river, look up at the painted ceiling, then turn toward the hillside homes. |
+| [Section](docs/megacity-terrain.html#section) and [Lift deck](docs/megacity-terrain.html#lift) | Inspect the valley in section or slide the upper level away from the old town. |
+
+The [pilot layout](js/cities/megacity-pilot.js) uses 2,686 of the valley frontage plots, including 1,309 market shops. The buildings face their original streets. The 91 piers and three lift shafts avoid the street corridors. The [district renderer](docs/megacity-district.js) shares the earlier disk geometry with the isolated study.
+
+The lifts and stairs show physical connections. Passenger movement and routing between levels remain future work. The train is visible in the Transit phase.
+
+## Phase 2 · Streets
+
+[Open the standalone street viewer](docs/Megacity-Streets.html#streets) directly in a browser. It includes the 3D scene and a [2D street plan](docs/Megacity-Streets.html#map) for browsers without WebGL. After editing the viewer, refresh this copy with `node docs/build-megacity-preview.mjs` using a local esbuild CLI.
+
+[Fly the street network](docs/megacity-terrain.html#streets) · [Follow the trade road](docs/megacity-terrain.html#trade) · [Inspect the quays](docs/megacity-terrain.html#quays) · [See the market](docs/megacity-terrain.html#market) · [West Steps](docs/megacity-terrain.html#west) · [North Station](docs/megacity-terrain.html#station)
+
+The 30 × 30 km footprint is approved. This pass covers three neighborhoods and the routes between them. The wider basin stays open for later growth. The [street generator](js/cities/megacity-streets.js) uses the same local meters as the terrain. The original world remains available in the Cyberspace selector.
+
+| Place | Street layout | What to check |
+| --- | --- | --- |
+| Garden valley | Four low bridges connect the quays. The trade road passes overhead. Long roads descend along the shoulders while stairs take shorter routes. | Follow the high crossing, then turn to look down at the lower streets. |
+| Market rim | Two bands of small amber plots wrap around the edge of the future corporate deck. Older lanes cut diagonally down to the river. | Check the transition from narrow market plots to the open valley. |
+| West Steps | Lanes follow terrain contours at 22 m vertical intervals. A winding street and stair alleys connect them. | Compare the hillside routes with the station approach. |
+| North Station | A fan of streets opens to the south, leaving a station approach under the ridge. | Check room for the platforms before adding buildings. |
+
+**How to review** · Select **02 Streets**. Toggle roads, footpaths, plots, scale models, place names and contours independently. **Follow road** uses measured 3D distance along the 18.48 km trade road. Scrub from West Steps to North Station. The [northern rift bridge](docs/megacity-terrain.html#crossing) leads east from the station. The southern rift crossing remains reserved for freight.
+
+**Scope** · The 5,030 outlines mark candidate lots fitted to street frontages. The colored crossing surfaces and stair markings show proposed geometry. Final intersections, stair treads, structural supports, accessibility, traffic, buildings and transit still need detailed work. Temporary reference models can overlap the street study. They are hidden by default in this phase.
+
+**Layout check** · The central 10 × 6 km sample now has 29.2% of mapped vehicle street length within 10° of one pair of perpendicular directions. The same diagnostic gave 100% for v1 and 31.2% for the Chongqing sample described below. This checks direction variety only. The roads are original designs, and the sample covers a partial network.
+
+## Phase 1 · Terrain approved
+
+[Fly the 30 × 30 km basin](docs/megacity-terrain.html#wide) · [Garden valley](docs/megacity-terrain.html#valley) · [The Fracture](docs/megacity-terrain.html#rift) · [Below the rim](docs/megacity-terrain.html#depth)
+
+**Review gate** · Fly through each phase, collect feedback and revise the layout before expanding it. The Cyberspace world selector still runs v1. This preview loads the new [terrain generator](js/cities/megacity-terrain.js) in isolation. Serve the repository root over HTTP to open both studies.
+
+- **Landscape D** combines a hilly central basin with mountain ranges at the edges. The two main rivers meet east of the future garden. A narrow channel links them through the central valley.
+- **Controls** · Drag to orbit, scroll to zoom, use WASD to fly, Q/E to descend or climb and Shift to boost. On touchscreens, pinch to zoom and drag with two fingers to move. Reset restores the selected viewpoint.
+- **Layers** · Contours mark 40 m intervals with heavier 200 m lines. Slope highlights steeper sites in amber. Routes shows the future disk rim, passenger corridor, freight corridor and two rift crossings. These lines reserve space only. Switch to **02 Streets** for the road study. Buildings, trains and the Blackwall remain future work.
+- **Reference models** · Start at [Street](docs/megacity-terrain.html#scale) for a 12 m bus, two 1.8 m passengers, 8 m houses and a 40 m apartment building. Compare the same 200 m office at the valley, the confluence and both sides of the Fracture. [Towers](docs/megacity-terrain.html#skyline) uses the three corporate silhouettes from the disk study. Each height includes its crown and starts at the future deck. Toggle **Models** to see bare terrain from the same camera position. These are temporary comparisons, separate from the street layout and development density.
+- **Scale check** · The terrain is fictional and deterministic. River paths and the rift follow the concept map. The central valley shares its height function with the district study. Compare its central 5 × 3 km relief with the earlier Chongqing sample below. The preview uses no imported elevation mesh.
+- **Review questions** · Do the mountains leave enough room for the western neighborhoods? Does the river channel feel deep enough beneath the future garden? Can you tell the eastern rift apart from the river from both banks?
+
+**First district** · A 3 km corporate disk spans a river valley. Houses climb both banks beneath it. The towers face a separate garden suspended over the water. Five irregular openings reveal downtown, including an apartment block whose owners refused to sell.
+
+**District study** · [Open the interactive study](docs/megacity-disk.html#section) through the local Cyberspace server. Try **Valley** to look around from the river, **Garden** to see the three bridges, and **Old flats** to find the rooftop. Move the lift slider to see which structures belong to the ground. The lift is a viewing tool. The main scene still runs v1.
+
+[Six real-world photo references and feedback board](docs/megacity-references.html) · [Street comparison](docs/megacity-streets.png) · [Disk plan](docs/megacity-park.svg) · [District section](docs/megacity-section.svg)
+
+![Proposed 30 km map of the river confluence, the old market and station centers](docs/megacity-layout.svg)
+
+This is an original schematic. The rivers, contours and rail paths show a proposal for discussion. The comparison below uses measured road geometry. Only the Chongqing sample has been measured so far.
+
+## Decisions
+
+| Chosen reference | What to bring into Megacity |
+| --- | --- |
+| A · Chongqing | Two winding data rivers meet below a steep ridge. Old trade routes climb from the river. Bridges land at different elevations. |
+| C · Tokyo | Several concentrations of towers grow around stations. Lower houses, workshops, schools and open courts fill the space between them. |
+| D · Hongyadong | Stacked shops wrap around a hillside, with housing above and service entrances below. |
+| E · Central, Hong Kong | An uphill pedestrian shortcut threads through buildings, crosses streets and rejoins the slope. |
+| F · Liziba | A monorail curves into an occupied apartment block. Leave a real void for the station, tracks, platform and approach. |
+
+Combine all five references into one fictional city. The three tower terraces look into the central park. The old market starts at the outer edge of the corporate district. Streets built before the disk continue underneath it. The broad harbor in B is outside the current design. Borrow the changes in scale between districts from [Night City’s map](https://cyberpunkmap.com/map) and the proximity of shops, housing and transit in Japantown. Draw original streets, buildings and signage.
+
+Keep the 30 × 30 km boundary, sparse orbital traces, black sky, restrained line colors, fast flight, adaptive quality and train tracking. Keep the three tower designs. Move their foundations and change their approach. Preserve Legacy and Soviet as separate worlds.
+
+## Eastern rift · Route C
+
+The Fracture moves inland from the northern boundary to the east side of North Station. It runs southeast, roughly parallel to the eastern river bends, and ends north of the foundry. Keep it separate from both rivers. From the neighborhood west of the split, the river and the rift should be visible as two distinct cuts.
+
+- **Northern crossing** · Carry the eastbound avenue across the rift on a narrow bridge. The passenger line bends along the city side. Reserve space beside the bridge for a future branch.
+- **Southern crossing** · Let the freight line cross the lower end of the rift on its way out of the industrial valley. From the train, the river crossing should come first, followed by a short stretch of land and the drop into black.
+- **Local streets** · Turn smaller lanes along the cliff or end them at overlooks. Only the two designated crossings carry traffic over the void in the first layout.
+
+### Life inside the Fracture
+
+The terrain pass leaves the walls bare. In the architecture pass, build inhabited upper ledges with rooms cut into the wall, suspended maintenance platforms and utility cables. Farther down, the platforms empty out. Broken bridges lead toward buried streets from an older city. Let the last cables disappear into darkness. Leave the deepest layer unexplained.
+
+## Corporate disk · The first district
+
+![Three towers around the central park, clusters of offices, five openings and a separate perimeter market](docs/megacity-park.svg)
+
+**The market wraps the rim.** Its old streets continue under the disk and turn into stepped lanes along the river. A visitor can pass beneath the entire garden without ever entering it. Reaching the lawn means climbing into the corporate district first.
+
+These dimensions are proposed for the study. Widening the disk from 2.2 to 3 km moves the market 400 m outward on every side while keeping the towers close to the garden.
+
+| Radius from the garden center | Use |
+| --- | --- |
+| 0–340 m | Raised lawn at +200 m with winding paths, scattered wireframe trees and open sky. The river passes underneath. |
+| 340–400 m | A 60 m gap separates the garden from the deck. Only three narrow stair bridges cross it. |
+| 400–1,500 m | Corporate streets at +230 m, office clusters, courtyards and five irregular openings into downtown. |
+| 520 m | The three main towers face inward, 120° apart. Keep each terrace clear of the central opening. |
+| 1,500–1,720 m | Main market at the disk edge. One row of shops uphill grows into two or three rows downhill. Preserve three broad entrances. |
+
+**Valley homes** · Set each house on a level foundation cut into the hillside. Balconies face the channel. A pair of small footbridges connects the riverside paths. The garden sits 30 m below the corporate streets and about 31 m above the highest terrain in this study. Leave the old town visible between its supports.
+
+**The painted sky** · Beneath the corporate garden, residents have painted their own sky onto the ceiling above their homes. Keep it visible only from the valley.
+
+### How the openings work
+
+1. Lay out the lower streets first. Preserve old intersections, stepped lanes and rooflines where the upper district was never built over them. The five outlines in the study are provisional.
+2. Leave the edges irregular. Use a mix of long slots over lanes and wider openings over courtyards. Let older houses and workshops of two to four stories occupy the lip. Put the tallest office clusters back from the edge and keep other blocks clear.
+3. Use the southern opening for the old stairs. Keep a low row of workshops beside the landing and preserve the sightline down to the older street. The stair should lead somewhere visible from the upper level.
+4. Preserve **the holdout** in the eastern opening. The owners refused to sell, so the builders wrapped the disk around their apartment block. Its entrance stays on the hillside. The roof stands 58 m above the corporate street, with an aerial still on top.
+5. Keep the main shopping lanes on the perimeter. The stalls can spread downhill toward the river. Keep the monorail in the upper market behind the towers. In the finished terrain, approach the deck from the ridge and step down through the district toward the water.
+
+**Sightline checks** · From all three terraces, see the park. From the lift view, trace the three main approaches. At normal deck height, look through each gap and identify a lower lane or building. Walk back from the edge and see small worn roofs before the taller offices. Keep new foundations, bridges, supports and track out of the openings. When the deck lifts, the old apartment stays on the hillside.
+
+## Why v1 feels repetitive
+
+![Two 10 by 6 km street maps, showing the repeated Megacity grid beside Chongqing’s winding river and road network](docs/megacity-streets.png)
+
+The [layout generator](js/cities/megacity-layout.js) repeats a 320 m street spacing around three equally spaced centers. Decorative hills sit outside the developed area. Houses vary in height but share the same four positions per block. The [transit generator](js/cities/megacity-transit.js) gives every route a rounded rectangle and one elevation. Removing the buildings makes the repetition especially obvious.
+
+**Measured comparison** · Across matching 10 × 6 km windows, 100% of the sampled v1 road length and 31.2% of the sampled Chongqing road length align with a single grid. I tested pairs of perpendicular directions in one-degree increments and counted the length within 10° of either direction. This is a diagnostic for this particular crop. Preserve useful straight streets. Individual neighborhoods can have very different values.
+
+The right-hand map uses © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Geofabrik](https://download.geofabrik.de/asia/china/chongqing/), snapshot 9 December 2026, centered at 29.558° N, 106.566° E. It includes motorway through tertiary roads and their links, residential, living street and unclassified roads. Rail is shown separately. The left-hand map uses v1 ground streets and the expressway, centered at the plaza. The circles and stacked walkways are excluded.
+
+**Design test** · Hide every building. The rivers, rail junctions, old market, industrial valley and corporate approach should still be distinguishable. Keep some orderly streets where a single project would have built them, such as a freight yard or the approaches to a tower.
+
+## First flight · From the river to the park
+
+![Section showing the outer market, offices on top, low buildings at the openings and downtown below](docs/megacity-section.svg)
+
+The central 5 × 3 km sample of [Mapzen elevation data](https://registry.opendata.aws/terrain-tiles/) spans about 117 m between its 10th and 90th percentiles. The prototype uses a fictional valley with roughly 150 m of relief. The following flight is a design proposal with heights measured from the river. It includes future transit and street details.
+
+Sample details · [Terrarium tile 12/3260/1695](https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/3260/1695.png), same center as the street comparison, 13,650 pixel centers. P10 ≈ 157 m and P90 ≈ 274 m. Terrain data via Mapzen, [source credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+
+| Level | What the visitor sees | Why it connects |
+| --- | --- | --- |
+| 0 m | The channel passes under the disk. | Fly beneath a footbridge and look up at the beams supporting the garden. |
+| +24 m | Balconies face each other across the water. | Follow the stepped houses uphill. |
+| +150 m | Market streets meet the hillside. The future monorail enters a building behind the market. | Turn back under the disk toward the old stairs. |
+| +230 m | Workshops and low roofs frame the opening onto the corporate street. | Look east for the old apartment roof, then cross to the towers. |
+| +200 m | Three bridges descend to the garden. | Look down through the gap to find the river again. |
+
+**The detail worth protecting** · One diagonal lane starts at the market and ducks beneath the deck. Follow it past the foot of the stairs, then look up. The old row of small workshops still follows the angle of the lane, even where the newer avenue above turns away.
+
+## How the city spreads
+
+1. **Terrain and water.** Trace the main river around a long ridge. Feed it with a narrower tributary. Reserve low banks for yards and workshops. Trace the Fracture along the eastern corridor shown in route C.
+2. **Old settlements.** Start with a landing, a ridge crossing and a settlement at a bend upstream. Connect them with routes that favor gentle grades. Let short stair alleys take steeper paths. Keep old lanes when newer roads arrive.
+3. **Housing and commerce.** Cut blocks from actual street edges. Divide lots by frontage and depth. Fit narrow shops along busy lanes, shared courtyards behind them and larger stepped apartment slabs along contours. Rotate buildings with their frontages. Leave unusable corners as stairs, small plazas or exposed rock.
+4. **New centers.** Increase density with walking access to stations, crossings and employment. Fade toward ordinary housing as travel time rises. Let density climb again near a secondary station. Stop growth at cliffs, riverbanks and freight reservations.
+5. **Corporate construction.** Reserve the old lanes, then fit the raised disk, three tower foundations, office clusters and lower edges around its openings. Concentrate upper streets at the market, the station and one more neighborhood across a crossing. Keep **40–50% of developed neighborhood area** in connected multilevel districts. Measure the union of their ground footprints once. Exclude water, empty expansion land and the industrial belt. A tall building alone does not qualify.
+6. **Industrial edge.** Put factories on relatively flat land beside the rail approaches. Let a freight spur enter a loading shed and rejoin the main line. Leave room for open ground, fragments of an earlier city and a gradual loss of geometry before the Blackwall.
+
+## How the trains should move
+
+| Network | Route character | First proof |
+| --- | --- | --- |
+| Monorail | Follow a river bend, climb around a hillside, pass through apartments, then emerge above a lower neighborhood. | Track one train through a bend and a change of grade inside the city. |
+| Freight | Link two industrial valleys with long straights, broad curves, a cutting, a bridge and a yard turnout. | A long train can occupy the bridge and the bend at the same time. |
+| Expressway | Rise from ordinary avenues, braid through a station interchange, then merge into a building concourse. | One ramp connects two working street levels without a sudden jump. |
+
+Use one 3D centerline for the guideway, vehicle positions and camera targets. Sample by accumulated 3D distance. Place each carriage from its front and rear bogies so it pitches on slopes and follows bends without gaps. Keep station platforms level. Check clearance along the complete swept width, including portals, bends, supports and adjacent decks. Connect crossing routes only where they share a junction at the same elevation.
+
+## Real data and reproducibility
+
+- **Chongqing** · Extract water, selected streets, rail, bridges, tunnels and stairs from [Geofabrik’s Chongqing OpenStreetMap extract](https://download.geofabrik.de/asia/china/chongqing/). Compare river geometry and road direction across the same ground area as v1. Read [Chongqing’s account of the hillside streets and Liziba station](https://english.scio.gov.cn/m/chinavoices/2019-04/16/content_74685730.htm) for the vertical relationships.
+- **Terrain** · Use [Mapzen terrain tiles on AWS](https://registry.opendata.aws/terrain-tiles/) to measure broad relief. Smooth the height field before routing. Model individual retaining walls, ramps and street entrances separately. Keep [source attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) with any derived terrain.
+- **Tokyo and Hong Kong** · Sample station catchments, small street frontages and paths at several elevations. Check coverage before using building footprints. Where source data lacks floor connections, author those links explicitly and mark them as designed.
+- **Build process** · Convert source coordinates into local meters, clip each sample, retain its date and source and compute block area, street bearings, route curvature and density by distance to stations. Generate a new seeded layout from these measurements. Keep large source downloads outside the app. Ship compact local data and attribution with the preview. Review [OpenStreetMap’s ODbL terms](https://www.openstreetmap.org/copyright) before distributing derived databases.
+
+## Build order
+
+| Stage | Deliverable | Ready when |
+| --- | --- | --- |
+| 1 · Geography · Approved | Inspect the terrain, river forks, settlement sites and crossing locations in the flyable preview | The three centers have distinct shapes and reasons to occupy their sites. |
+| 2 · Streets · Approved | Lay out old hillside lanes, river crossings, contour roads and frontage parcels around the three centers | The routes follow natural grades and leave room for stairs and future stations. |
+| 3 · Pilot · Approved | Fit the 3 km disk into a 3.6 × 3.6 km valley pilot and build the old market along its rim | A continuous route reaches every level in the section. All three terraces overlook the lawn. Check the openings into downtown and all three entrances from the market. |
+| 4 · Movement · Passenger line in review | One operating monorail corridor through the pilot, then the freight and expressway connections | Train tracking works through internal bends, grades, portals and junctions. |
+| 5 · Growth | Extend the successful street and parcel rules to the remaining districts | No mirrored district copies. Housing thins toward the edge and clusters around stations. The stacked area check passes. |
+| 6 · Detail and performance | Shop bays, roof services, industrial transfers, neighborhood silhouettes and distance-based detail | Compare the same flythrough in normal and reduced detail, then verify the phone view and switching worlds. |
+
+**Pilot coordinates** · The pilot spans 108 × 108 drawing units at 30 units per kilometer. The river crosses the world origin beneath the garden. East is +X and south is +Z. Keep the three approaches, old diagonal street and five openings clear when placing the first station portal.
+
+**Pilot and transit review** · Show a map with buildings hidden, a low flight up the market route, and a train-follow clip. Change the layout here before repeating it across 900 km².
+
+## Implementation checks
+
+- [x] Run `node tests/megacity-monorail.mjs` to check the [rail centerline and clock](js/cities/megacity-monorail.js), level stops, bogie positions, station portals, terrain clearance, dry support sites, reproducibility, orientation and distances between neighborhoods.
+- [ ] Integrate the branch streets with the routable graph and validate all road junctions before adding road traffic. Recheck the swept clearance of trains and bridge stays on any route change.
+
+- [x] Run `node tests/megacity-pilot.mjs` to check plot foundations, frontage orientation, street clearance, the three lift connections, the five deck openings, terrace sightlines and the holdout during deck lift.
+
+- [x] Test street connectivity, vehicle grades, water and rift crossings, plot clearances, bearing distribution and deterministic regeneration with `node tests/megacity-streets.mjs`.
+
+- [x] Test pilot elevations, river continuity, dry rift edges, industrial clearings and world bounds with `node tests/megacity-terrain.mjs`.
+
+- [ ] In [megacity-layout.js](js/cities/megacity-layout.js), replace repeated rectangular neighborhoods with terrain, a street graph and frontage-based parcels. Keep the generator deterministic.
+- [ ] In [megacity-transit.js](js/cities/megacity-transit.js), replace fixed-height circuits with 3D paths, station approaches and connected junctions. Update [megacity-scene.js](js/megacity-scene.js) to use the same positions and orientations.
+- [ ] Update [camera presets](js/cities/megacity.js) and [camera controls](js/camera-controls.js) to follow elevation as well as horizontal movement.
+- [ ] Update [Megacity tests](tests/megacity.mjs) to use irregular footprints, stacked street connectivity, gradient continuity, train clearance, repeatable seeds and accessible paths from the market to the park and terraces. Check that low buildings surround each opening, with clear views down to the older streets.
+- [ ] Run `node js/cities/validate.js all`, `node tests/megacity.mjs` and `node tests/city-map.mjs`. Check free flight, route tracking, dot view and world switching in a browser.
+
+**Later** · Full production and freight timetables, selected interiors, the GitHub district, the companion, construction events and audio. The industrial simulation stays visual and timetable-based. Portfolio work follows the separate Cyberspace build.

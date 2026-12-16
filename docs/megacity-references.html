@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Megacity / City references</title>
+<style>
+:root {color-scheme:dark;--ink:#f6f4ed;--sub:#b2bcbd;--signal:#ff8860;--line:#333c40}
+*{box-sizing:border-box}body{margin:0 auto;background:#0c1012;color:var(--ink);font:16px/1.45 system-ui,sans-serif;max-width:1480px;padding:0 clamp(18px,4vw,80px) 60px}
+header,.tools,.bar,footer{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+header span,.place,.credit,.num,header strong,footer{font:12px/1.5 ui-monospace,monospace}
+header strong,.place,.num,.photo span{color:var(--signal);text-transform:uppercase;letter-spacing:.12em}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.4vw,64px);letter-spacing:-.05em;line-height:1.05;margin:30px 0 12px}
+h2{font-size:21px;letter-spacing:-.03em;font-weight:550}h3{font-size:clamp(21px,1.8vw,30px);letter-spacing:-.036em;line-height:1.14}
+p,footer,.credit{color:var(--sub)}p{max-width:74ch}.grid p{font-size:15px;margin:10px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(16px,2vw,30px)}
+.bar{justify-content:flex-start;margin:32px 0 15px;gap:16px}.bar:after{content:"";flex:1;height:1px;background:var(--line)}
+button,textarea{background:transparent;border:1px solid var(--line);border-radius:4px;color:inherit;font:inherit;padding:9px 13px}
+button{font-size:14px;cursor:pointer}button:hover,button:focus-visible,textarea:focus-visible{border-color:var(--signal)}
+#copy,button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#101515}
+.photo{position:relative;width:100%;display:block;border:none;padding:0;overflow:hidden;cursor:zoom-in;aspect-ratio:1.86}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}.photo span{position:absolute;top:10px;left:10px;background:#101416;color:white;font:bold 15px monospace;padding:6px 10px}
+.credit{font-size:11px;margin:6px 0 14px}.place{margin-bottom:5px;font-size:11px}a{color:inherit;text-underline-offset:3px}
+.tools{justify-content:start}.comment{border-color:transparent;color:var(--sub)}textarea{display:block;width:100%;margin-top:12px;min-height:88px;resize:vertical}textarea[hidden]{display:none}
+dialog{background:#101619;color:var(--ink);border:1px solid var(--line);padding:12px;max-width:95vw}dialog img{display:block;max-width:88vw;max-height:76vh;margin-bottom:10px}dialog::backdrop{background:#000d}
+footer{margin-top:35px;border-top:1px solid var(--line);padding-top:16px}#status{font-size:13px;color:var(--signal)}
+@media(max-width:800px){.grid{grid-template-columns:1fr;gap:32px}.photo{aspect-ratio:1.6}header span{display:none}.bar{margin-top:38px}footer{flex-wrap:wrap}header strong{font-size:11px}}
+</style>
+</head>
+<body>
+<header><strong>Megacity &nbsp;/&nbsp; 02</strong><span>Field references &nbsp;·&nbsp; Cyberspace</span><button id="copy">Copy feedback</button></header>
+<h1>How should the city grow?</h1>
+<p>Mix any of these places. Choose the geography you like, then pick a moment you want to fly through. Click a photo to see it in full.</p>
+<div class="bar"><span class="num">01</span><h2>From above</h2></div>
+<div class="grid">
+<article data-id="A">
+  <button class="photo" aria-label="Enlarge Chongqing photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Confluence_of_the_Jialing_River_and_Yangtze_River_in_Chongqing%2C_China._2017-07-23_%2839675532152%29.jpg/960px-Confluence_of_the_Jialing_River_and_Yangtze_River_in_Chongqing%2C_China._2017-07-23_%2839675532152%29.jpg" alt="Chongqing · Two rivers, one ridge"><span>A</span></button>
+  <div class="credit"><a href="https://commons.wikimedia.org/wiki/File%3AConfluence_of_the_Jialing_River_and_Yangtze_River_in_Chongqing%2C_China._2017-07-23_%2839675532152%29.jpg">Pierre Markuse</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></div>
+  <div class="place">Chongqing</div>
+  <h3>Two rivers, one ridge</h3>
+  <p>Place the towers on a narrow peninsula. Let the river bends decide where the first bridges and busiest streets belong.</p>
+  <div class="tools"><button class="pick" aria-pressed="false">+ Keep this</button><button class="comment" aria-controls="note-A" aria-expanded="false">Add note</button></div>
+  <textarea id="note-A" aria-label="Note for Chongqing" placeholder="What should we borrow or avoid?" hidden></textarea>
+</article>
+<article data-id="B">
+  <button class="photo" aria-label="Enlarge Hong Kong photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Hong_Kong_Skyline_viewed_from_Victoria_Peak.jpg/960px-Hong_Kong_Skyline_viewed_from_Victoria_Peak.jpg" alt="Hong Kong · A skyline along the harbor"><span>B</span></button>
+  <div class="credit"><a href="https://commons.wikimedia.org/wiki/File%3AHong_Kong_Skyline_viewed_from_Victoria_Peak.jpg">Haydn Hsin</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></div>
+  <div class="place">Hong Kong</div>
+  <h3>A skyline along the harbor</h3>
+  <p>Compress the city between the slope and the water. Leave a wide black opening where you can see the next district across the bay.</p>
+  <div class="tools"><button class="pick" aria-pressed="false">+ Keep this</button><button class="comment" aria-controls="note-B" aria-expanded="false">Add note</button></div>
+  <textarea id="note-B" aria-label="Note for Hong Kong" placeholder="What should we borrow or avoid?" hidden></textarea>
+</article>
+<article data-id="C">
+  <button class="photo" aria-label="Enlarge Tokyo photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/TokyoShinjuku.jpg/960px-TokyoShinjuku.jpg" alt="Tokyo · Islands of towers"><span>C</span></button>
+  <div class="credit"><a href="https://commons.wikimedia.org/wiki/File%3ATokyoShinjuku.jpg">Morio, edited by Okajun</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></div>
+  <div class="place">Tokyo</div>
+  <h3>Islands of towers</h3>
+  <p>Grow a second skyline around a rail stop. Let smaller homes fill the gaps between centers, with a few taller blocks along busy streets.</p>
+  <div class="tools"><button class="pick" aria-pressed="false">+ Keep this</button><button class="comment" aria-controls="note-C" aria-expanded="false">Add note</button></div>
+  <textarea id="note-C" aria-label="Note for Tokyo" placeholder="What should we borrow or avoid?" hidden></textarea>
+</article>
+</div>
+<div class="bar"><span class="num">02</span><h2>Inside a neighborhood</h2></div>
+<div class="grid">
+<article data-id="D">
+  <button class="photo" aria-label="Enlarge Hongyadong photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Hongyadong_night_lights_Chongqing.jpg/960px-Hongyadong_night_lights_Chongqing.jpg" alt="Hongyadong · Markets up the hillside"><span>D</span></button>
+  <div class="credit"><a href="https://commons.wikimedia.org/wiki/File%3AHongyadong_night_lights_Chongqing.jpg">Lianguanlun</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
+  <div class="place">Hongyadong</div>
+  <h3>Markets up the hillside</h3>
+  <p>Fly out of a covered shopping lane onto a roof. The street you entered from is now far below, with apartments still overhead.</p>
+  <div class="tools"><button class="pick" aria-pressed="false">+ Keep this</button><button class="comment" aria-controls="note-D" aria-expanded="false">Add note</button></div>
+  <textarea id="note-D" aria-label="Note for Hongyadong" placeholder="What should we borrow or avoid?" hidden></textarea>
+</article>
+<article data-id="E">
+  <button class="photo" aria-label="Enlarge Central, Hong Kong photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Central-Mid-Levels_escalators_and_parallel_street.JPG/960px-Central-Mid-Levels_escalators_and_parallel_street.JPG" alt="Central, Hong Kong · A shortcut through the blocks"><span>E</span></button>
+  <div class="credit"><a href="https://commons.wikimedia.org/wiki/File%3ACentral-Mid-Levels_escalators_and_parallel_street.JPG">© BrokenSphere / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></div>
+  <div class="place">Central, Hong Kong</div>
+  <h3>A shortcut through the blocks</h3>
+  <p>Follow a continuous uphill walkway past tiny shops and side alleys. Cross a road on a bridge, then step straight onto the next street.</p>
+  <div class="tools"><button class="pick" aria-pressed="false">+ Keep this</button><button class="comment" aria-controls="note-E" aria-expanded="false">Add note</button></div>
+  <textarea id="note-E" aria-label="Note for Central, Hong Kong" placeholder="What should we borrow or avoid?" hidden></textarea>
+</article>
+<article data-id="F">
+  <button class="photo" aria-label="Enlarge Liziba photo"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/A_train_of_Chongqing_Rail_Transit_Line_2_coming_through_a_residential_building_at_Liziba.jpg/960px-A_train_of_Chongqing_Rail_Transit_Line_2_coming_through_a_residential_building_at_Liziba.jpg" alt="Liziba · A train comes through"><span>F</span></button>
+  <div class="credit"><a href="https://commons.wikimedia.org/wiki/File%3AA_train_of_Chongqing_Rail_Transit_Line_2_coming_through_a_residential_building_at_Liziba.jpg">Chen Hualin</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></div>
+  <div class="place">Liziba</div>
+  <h3>A train comes through</h3>
+  <p>Approach a bend between apartments. The train disappears into a building, then comes out over a valley while shops continue underneath.</p>
+  <div class="tools"><button class="pick" aria-pressed="false">+ Keep this</button><button class="comment" aria-controls="note-F" aria-expanded="false">Add note</button></div>
+  <textarea id="note-F" aria-label="Note for Liziba" placeholder="What should we borrow or avoid?" hidden></textarea>
+</article>
+</div>
+<footer><span id="storage">Notes stay in this browser. Copy your feedback and paste it into chat.</span><span>Images via Wikimedia Commons · Previews cropped to fit</span></footer>
+<dialog id="zoom"><img alt=""><div class="tools"><button>Close</button><span></span></div></dialog>
+<dialog id="export"><p>Copy these notes into chat.</p><textarea aria-label="Feedback" readonly></textarea><button>Close</button></dialog>
+<p id="status" role="status"></p>
+<script>
+const key='cyberspace.megacity.references.v2';
+const cards=[...document.querySelectorAll('article')];
+const zoom=document.querySelector('#zoom');
+let notes={};
+try {notes=JSON.parse(localStorage.getItem(key))||{}} catch {}
+function save(){
+  try {localStorage.setItem(key,JSON.stringify(notes))}
+  catch {document.querySelector('#storage').textContent='Storage unavailable. Copy your notes before closing.'}
+}
+for (const card of cards){
+  const state=notes[card.dataset.id]??={keep:false,text:''};
+  const find=selector=>card.querySelector(selector);
+  const pick=find('.pick'), comment=find('.comment'), input=find('textarea');
+  function paint(){
+    pick.setAttribute('aria-pressed',String(state.keep));
+    pick.textContent=state.keep?'✓ Keep this':'+ Keep this';
+    comment.textContent=!input.hidden?'Hide note':state.text?'Read note':'Add note';
+    comment.setAttribute('aria-expanded',String(!input.hidden));
+  }
+  input.value=state.text;
+  paint();
+  pick.onclick=()=>{state.keep=!state.keep;save();paint()};
+  comment.onclick=()=>{input.hidden=!input.hidden;paint();if(!input.hidden)input.focus()};
+  input.oninput=()=>{state.text=input.value;save()};
+  find('.photo').onclick=()=>{
+    const image=zoom.querySelector('img');
+    image.src=find('img').src;
+    image.alt=find('img').alt;
+    zoom.querySelector('span').textContent=image.alt;
+    zoom.showModal();
+  };
+}
+for(const dialog of document.querySelectorAll('dialog')){
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+}
+document.querySelector('#copy').onclick=async e=>{
+  const lines=cards.flatMap(card=>{
+    const id=card.dataset.id, {keep,text}=notes[id];
+    return keep||text.trim()?[id+' · '+card.querySelector('h3').textContent+(keep?' — Keep':'')+(text.trim()?' — '+text.trim():'')]:[];
+  });
+  const button=e.currentTarget;
+  if(!lines.length){button.textContent='Pick a photo first';setTimeout(()=>button.textContent='Copy feedback',1900);return}
+  const feedback=['Megacity layout feedback',...lines].join('\n');
+  try{await navigator.clipboard.writeText(feedback);button.textContent='Copied ✓';setTimeout(()=>button.textContent='Copy feedback',2000)}
+  catch {const out=document.querySelector('#export');out.querySelector('textarea').value=feedback;out.showModal();out.querySelector('textarea').select()}
+};
+</script>
+</body>
+</html>

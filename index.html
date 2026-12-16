@@ -12,7 +12,7 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+    "three": "./map/vendor/three.js"
   }
 }
 </script>
@@ -187,6 +187,10 @@
           <button id="preset-iso" class="ctl-btn" type="button">Isometric</button>
         </div>
       </div>
+      <div id="district-controls" class="inspector__section" hidden>
+        <span class="section-label">DISTRICT VIEWS</span>
+        <div class="preset-grid" id="district-views"></div>
+      </div>
     </div>
 
     <!-- Tab Pane 2: Display Layers -->
@@ -194,7 +198,7 @@
       <div class="inspector__section">
         <div class="section-heading">
           <span class="section-label">DISPLAY LAYERS</span>
-          <span>08</span>
+          <span>06</span>
         </div>
 
         <button class="toggle-row" id="layer-structures-toggle" aria-pressed="true">
@@ -207,8 +211,8 @@
 
         <button class="toggle-row" id="layer-roads-toggle" aria-pressed="true">
           <span class="toggle-row__copy">
-            <span>Road network</span>
-            <small>Surface streets and avenues</small>
+            <span>Wireframe</span>
+            <small>Buildings, streets and elevated routes</small>
           </span>
           <span class="switch switch--on"><span></span></span>
         </button>
@@ -224,7 +228,7 @@
         <button class="toggle-row" id="layer-traffic-toggle" aria-pressed="true">
           <span class="toggle-row__copy">
             <span>Traffic flow</span>
-            <small>Megacity center traffic pulses</small>
+            <small>Vehicles and extraction streams</small>
           </span>
           <span class="switch switch--on"><span></span></span>
         </button>
@@ -232,7 +236,7 @@
         <button class="toggle-row" id="layer-blackwall-toggle" aria-pressed="true">
           <span class="toggle-row__copy">
             <span>Blackwall boundary</span>
-            <small>Megacity red-edged perimeter</small>
+            <small>World perimeter</small>
           </span>
           <span class="switch switch--on"><span></span></span>
         </button>
@@ -243,22 +247,6 @@
             <small>Extruding facade voxel packets</small>
           </span>
           <span class="switch switch--on"><span></span></span>
-        </button>
-
-        <button class="toggle-row" id="terrain-heatmap-toggle" aria-pressed="false">
-          <span class="toggle-row__copy">
-            <span>Terrain heatmap</span>
-            <small>Elevation terrace diagnostic</small>
-          </span>
-          <span class="switch"><span></span></span>
-        </button>
-
-        <button class="toggle-row" id="terrain-slope-toggle" aria-pressed="false">
-          <span class="toggle-row__copy">
-            <span>Terrain slope</span>
-            <small>Steepness color overlay</small>
-          </span>
-          <span class="switch"><span></span></span>
         </button>
       </div>
     </div>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Corporate disk · Megacity district study</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #edf7f4;
+        --dim: #9cb6bd;
+        --line: #31454b;
+        --bg: #091216;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        display: flex;
+        flex-direction: column;
+        min-height: 100svh;
+      }
+      header,
+      footer,
+      nav,
+      .key,
+      .range {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        padding: 18px 3vw;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      footer {
+        border-top: 1px solid var(--line);
+      }
+      strong,
+      .key,
+      output,
+      .hint {
+        font:
+          12px/1.55 ui-monospace,
+          monospace;
+      }
+      strong {
+        letter-spacing: 0.13em;
+        color: #99efe4;
+      }
+      nav {
+        gap: 6px;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        background: none;
+        border: 1px solid var(--line);
+        padding: 7px 13px;
+        cursor: pointer;
+        border-radius: 4px;
+        color: var(--ink);
+      }
+      button[aria-pressed="true"] {
+        background: #dbf5ef;
+        border-color: #dbf5ef;
+        color: #0c242a;
+      }
+      button:hover {
+        border-color: #91e2e1;
+      }
+      main {
+        position: relative;
+        flex: 1;
+        min-height: 420px;
+        overflow: hidden;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        display: block;
+        touch-action: none;
+        cursor: grab;
+        width: 100%;
+        height: 100%;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      article {
+        pointer-events: none;
+        position: absolute;
+        left: 3vw;
+        top: 22px;
+        max-width: min(320px, 40vw);
+        text-shadow:
+          0 1px 3px #000,
+          0 0 6px #000,
+          0 0 10px #000;
+      }
+      h1 {
+        font-size: clamp(25px, 2.3vw, 39px);
+        margin: 0;
+        letter-spacing: -0.04em;
+        font-weight: 550;
+      }
+      article:before {
+        content: "";
+        position: absolute;
+        inset: -24px -50px -40px -4vw;
+        background: radial-gradient(ellipse at 26% 30%, #091216ee 28%, transparent 72%);
+        z-index: -1;
+      }
+      article {
+        isolation: isolate;
+      }
+      p {
+        margin: 4px 0 0;
+        color: #c0d5da;
+      }
+      .hint {
+        position: absolute;
+        pointer-events: none;
+        color: var(--dim);
+        left: 3vw;
+        bottom: 12px;
+        background: #091216ca;
+        padding: 4px;
+      }
+      .range {
+        gap: 10px;
+      }
+      input {
+        accent-color: #a2ebe6;
+        width: clamp(110px, 14vw, 240px);
+      }
+      output {
+        min-width: 50px;
+        color: var(--dim);
+      }
+      .key span:before {
+        display: inline-block;
+        content: "";
+        width: 9px;
+        height: 9px;
+        background: var(--swatch);
+        margin-right: 8px;
+      }
+      @media (max-width: 1150px) {
+        header {
+          gap: 10px;
+          padding-block: 12px;
+        }
+        nav {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(8, 1fr);
+        }
+        button {
+          padding-inline: 3px;
+        }
+      }
+      @media (max-width: 760px) {
+        header,
+        footer {
+          padding: 12px 4vw;
+          gap: 10px;
+        }
+        button {
+          font-size: 12px;
+          padding: 7px 0;
+        }
+        article {
+          top: 9px;
+          max-width: 92vw;
+          left: 4vw;
+        }
+        article p {
+          font-size: 13px;
+          max-width: 340px;
+        }
+        .key {
+          gap: 8px;
+          font-size: 10px;
+        }
+        .range {
+          font-size: 13px;
+        }
+        .hint {
+          font-size: 10px;
+          left: 4vw;
+        }
+        input {
+          width: 40vw;
+        }
+        nav {
+          gap: 4px;
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>MEGACITY &nbsp;/&nbsp; DISTRICT 01 &nbsp;·&nbsp; STUDY</strong>
+      <nav aria-label="District views">
+        <button data-view="disk" aria-pressed="true">Whole disk</button>
+        <button data-view="section">Cutaway</button>
+        <button data-view="valley">Valley</button>
+        <button data-view="garden">Garden</button>
+        <button data-view="survivor">Old flats</button>
+        <button data-view="gap">Old stairs</button>
+        <button data-view="lift">Lift deck</button>
+        <button data-view="below">Downtown</button>
+      </nav>
+    </header>
+    <main>
+      <canvas aria-label="3D study of the corporate disk and downtown" tabindex="0"></canvas>
+      <article>
+        <h1>Corporate disk</h1>
+        <p id="caption" aria-live="polite">
+          A three-kilometer district spans the valley. The old market follows its outer rim.
+        </p>
+      </article>
+      <div class="hint">Drag to orbit · Scroll or pinch to zoom · Double-click to reset</div>
+    </main>
+    <footer>
+      <div class="key">
+        <span style="--swatch: #91d6e6">Offices</span><span style="--swatch: #eac591">Older blocks</span
+        ><span style="--swatch: #ff8858">Old market</span><span style="--swatch: #7ec59c">Park</span>
+      </div>
+      <label class="range"
+        >Lift upper district
+        <input
+          type="range"
+          min="0"
+          max="600"
+          step="5"
+          value="0"
+          aria-label="Lift upper district in meters"
+        /><output>0 m</output></label
+      >
+    </footer>
+    <script type="module" src="megacity-disk.js"></script>
+  </body>
+</html>

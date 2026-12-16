@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 966" width="1320" height="966" font-family="Arial,sans-serif" fill="none" role="img" aria-labelledby="title description">
+<title id="title">Megacity concept plan, two rivers and three centers</title>
+<desc id="description">An original thirty-kilometer square. A raised corporate district surrounds the park. The old market follows its outer rim and downtown lies below. The Fracture runs east of North Station. Curved passenger rail connects it to two smaller centers. Freight follows the southern valley.</desc>
+<defs>
+  <clipPath id="world"><rect width="900" height="900"/></clipPath>
+  <radialGradient id="density"><stop stop-color="#63919c" stop-opacity=".6"/><stop offset=".42" stop-color="#42717d" stop-opacity=".42"/><stop offset="1" stop-color="#345460" stop-opacity="0"/></radialGradient>
+  <linearGradient id="water" x2="100%" y2="0%"><stop stop-color="#154372"/><stop offset=".5" stop-color="#176183"/><stop offset="1" stop-color="#153c58"/></linearGradient>
+  <path id="hill" d="M-105 70Q-126 2 -62 -46T40 -84Q126 -114 163 -41T107 23Q65 -4 20 46T-105 70Z"/>
+  <g id="ridge" stroke="#27454c" stroke-width="1">
+    <use href="#hill" transform="scale(1.5)"/><use href="#hill" transform="scale(1.33)"/>
+    <use href="#hill" transform="scale(1.17)"/><use href="#hill"/><use href="#hill" transform="scale(.85)"/>
+    <use href="#hill" transform="scale(.69)"/><use href="#hill" transform="scale(.53)"/><use href="#hill" transform="scale(.38)"/>
+  </g>
+  <path id="main" d="M-25 515 C99 485 131 613 239 574 S316 464 398 485 S500 513 552 463 S688 458 670 548 S691 695 768 669 S853 625 919 706"/>
+  <path id="minor" d="M-20 235 Q66 281 136 227 T270 269 C318 381 363 346 433 333 S601 343 552 463"/>
+  <g id="badge"><circle r="16" fill="#ecf7f7" stroke="#08171b" stroke-width="3"/></g>
+  <style>
+    .road{fill:none;stroke:#79959f;stroke-width:1.7;stroke-linecap:round}
+    .local{fill:none;stroke:#4c6d79;stroke-width:1.1}
+    .halo{paint-order:stroke;stroke:#08161d;stroke-width:5px;stroke-linejoin:round}
+    .num{fill:#07151c;font-size:14px;font-family:monospace;font-weight:bold;text-anchor:middle}
+    .label{font:15px monospace;letter-spacing:1.5px;fill:#c1d6d8}
+    .heading{font-size:22px;fill:#f7fffc;font-weight:bold}
+    .note{font-size:16px;fill:#aec6cb}
+  </style>
+</defs>
+<rect width="1320" height="966" fill="#0e171e"/>
+<g transform="translate(32 33)">
+<g clip-path="url(#world)">
+  <rect width="900" height="900" fill="#08161d"/>
+  <use href="#ridge" transform="translate(146 30) rotate(14) scale(1.6 1.1)"/>
+  <use href="#ridge" transform="translate(416 111) rotate(-35) scale(.95 .72)"/>
+  <use href="#ridge" transform="translate(810 141) rotate(-58) scale(1.4 1.1)"/>
+  <use href="#ridge" transform="translate(86 398) rotate(20) scale(.75 .67)"/>
+  <use href="#ridge" transform="translate(493 799) rotate(30) scale(1.3 .8)"/>
+  <use href="#ridge" transform="translate(89 867) rotate(-14) scale(1.5 .84)"/>
+  <use href="#ridge" transform="translate(920 837) rotate(13)"/>
+  <use href="#ridge" transform="translate(389 399) rotate(11) scale(.83 .57)"/>
+  <g fill="url(#density)">
+    <ellipse cx="408" cy="408" rx="232" ry="150"/><ellipse cx="401" cy="412" rx="104" ry="77"/>
+    <ellipse cx="624" cy="266" rx="174" ry="158"/><ellipse cx="625" cy="273" rx="80" ry="104"/>
+    <ellipse cx="232" cy="510" rx="143" ry="176"/><ellipse cx="236" cy="494" rx="77" ry="94"/>
+    <ellipse cx="506" cy="554" rx="184" ry="105"/><ellipse cx="705" cy="407" rx="124" ry="151"/>
+  </g>
+  <g class="local">
+    <path d="M155 279Q246 327 194 436T174 577M139 328Q217 340 169 494L117 513M111 291Q147 350 281 363T485 402M210 231L253 289Q302 406 244 475L205 575M169 256L143 285L213 326L286 309L371 431L336 505M124 464L223 419L259 429L300 416L329 363L407 323M169 534Q206 480 233 531T277 548M278 349Q279 455 162 458L205 478L267 511L280 553"/>
+    <path d="M319 443Q347 385 367 373T475 366L532 382M317 392Q410 401 382 447L430 474L461 426L476 334M439 344L417 373L430 409L393 439L390 459M305 433L367 401L414 421L444 400L494 425Q508 386 560 392M460 337L441 382L507 443L533 408L562 414M408 456L444 434L482 461L534 444"/>
+    <path d="M445 199L502 182L572 211L636 190L679 195L658 233L739 307L682 355L628 320L593 357L572 384M520 214L589 253L621 221L699 266L725 323L757 340M590 144L569 193L609 243L596 300L652 304L711 336M469 259Q517 287 607 265T712 293M546 301L590 254L640 287L687 233L656 187M560 327L605 285L637 325L699 340L675 402L742 453L742 488M655 444L703 410L774 420L839 389M681 533L742 458L780 486L828 459"/>
+    <path d="M309 540L354 580L403 576L455 514L545 544L605 510L656 574M398 488L375 548L454 559L491 592L552 542L602 638M325 586Q426 643 471 605T585 596L644 605M439 488L437 528L385 598L452 623L509 551L561 581L596 652M503 491L551 546L582 485L614 464L606 530L634 575"/>
+  </g>
+  <!-- Route C. Draw after local streets so only bridges cross the gap. -->
+  <path id="fracture" d="M672 162L685 188L682 201L694 215L697 231L714 240L711 262L719 276L711 294L733 313L746 325L742 350L752 371L749 392L770 419L777 437L803 455L802 476L793 493L789 519L813 550L812 561L827 577L818 592L800 576L794 556L778 545L769 522L775 499L771 482L782 469L762 446L748 439L729 401L732 382L721 360L727 335L707 318L692 313L688 294L695 275L686 252L690 243L675 224L670 204Z" fill="#010307" stroke="#9baaff" stroke-width="1.8"/>
+  <path d="M682 206L703 244L705 298L737 332L738 394L789 469L779 522L809 577" stroke="#495b8f" stroke-dasharray="2 7"/>
+  <use href="#main" stroke="#2f8ead" stroke-width="36"/><use href="#main" stroke="url(#water)" stroke-width="33"/>
+  <use href="#minor" stroke="#317b96" stroke-width="21"/><use href="#minor" stroke="url(#water)" stroke-width="19"/>
+  <g class="road">
+    <path d="M-10 322Q75 281 157 302T266 402L335 388Q376 365 436 395T539 424Q594 411 650 378T779 362L917 293"/>
+    <path d="M140 710Q124 617 221 511T305 353L338 262Q375 197 460 192T588 167Q680 124 698 88"/>
+    <path d="M299 694L265 616Q229 530 280 479T404 449L491 457L529 437L538 393Q485 353 388 368T238 311L180 191L200 135"/>
+    <path d="M409 163Q492 256 558 243L631 257L676 327Q705 353 698 417L728 491L756 504"/>
+    <path d="M260 760L313 668L392 549Q439 497 401 433L382 341L423 262L498 236L566 322L667 391L672 444L616 502L551 506L499 555L385 618L289 614L199 670"/>
+    <path d="M25 652L125 657Q203 626 246 658L343 679L420 645L529 634L588 687L677 741L733 720L821 733"/>
+  </g>
+  <!-- Two east-bank crossings, a street and the industrial rail approach. -->
+  <path d="M715 356L761 356" stroke="#c2c9ea" stroke-width="2"/>
+  <g stroke="#ff995b" stroke-width="3">
+    <path d="M-12 707Q86 705 121 671T260 672C317 706 396 647 464 659S570 735 678 706S759 620 748 552S819 482 914 473"/>
+    <path d="M108 682Q154 635 209 651L256 671M112 697L205 670M680 705L820 708L866 684M748 548Q722 534 701 540"/>
+  </g>
+  <path d="M101 205Q182 164 211 267C239 360 156 414 209 487S292 473 321 442C348 422 370 397 409 394S500 424 541 384S560 286 626 264S674 179 643 136" stroke="#7df6e6" stroke-width="4"/>
+  <path d="M217 497C284 572 339 629 420 576S554 513 573 425Q601 327 696 323L710 337" stroke="#7df6e6" stroke-width="2.5" stroke-dasharray="7 6"/>
+  <g stroke="#7af6ee" fill="#09151a" stroke-width="3">
+    <circle cx="211" cy="267" r="5"/><circle cx="321" cy="442" r="5"/><circle cx="541" cy="384" r="5"/><circle cx="643" cy="136" r="5"/><circle cx="420" cy="576" r="5"/>
+  </g>
+  <circle cx="424" cy="418" r="45" fill="#1f3743" stroke="#7ba5b5"/>
+  <circle cx="424" cy="418" r="48" stroke="#ffbb73" stroke-width="4" stroke-dasharray="87 13.53" transform="rotate(-23 424 418)"/>
+  <path transform="translate(424 418) scale(1.36) translate(-424 -418)" fill="#09161d" stroke="#ddb980" d="M398 416l6 -3 3 6 -6 4Z M409 395l8 3 -1 6 -9 -1Z M436 397l6 5 -5 5 -6 -4Z M445 415l6 1 -2 9 -7 -1Z M413 439l7 -3 2 7 -6 2Z"/>
+  <g class="num">
+    <use href="#badge" x="424" y="418"/><text x="424" y="423">01</text>
+    <use href="#badge" x="626" y="264"/><text x="626" y="269">02</text>
+    <use href="#badge" x="222" y="500"/><text x="222" y="505">03</text>
+    <use href="#badge" x="162" y="657"/><text x="162" y="662">04</text>
+    <use href="#badge" x="785" y="706"/><text x="785" y="711">04</text>
+  </g>
+  <g class="label halo">
+    <text x="342" y="353">CORPORATE DISK</text><text x="547" y="232">NORTH STATION</text>
+    <text x="116" y="475">WEST STEPS</text><text x="722" y="199" transform="rotate(60 722 199)" style="fill:#b5c1ff">THE FRACTURE</text>
+    <text x="442" y="618">LOWER BANK</text><text x="79" y="729">EXTRACTION</text><text x="719" y="763">FOUNDRY</text>
+    <text x="60" y="131">RESERVE</text><text x="577" y="847">RESERVE</text>
+  </g>
+  <path d="M37 857H187M37 852v10M187 852v10" stroke="white" stroke-width="3"/><text x="204" y="863" class="label">5 KM</text>
+  <path d="M849 75V26L842 45L849 40L856 45L849 26" stroke="white" stroke-width="2"/><text x="844" y="94" class="label">N</text>
+</g>
+<rect width="900" height="900" stroke="#885350" stroke-dasharray="6 5"/>
+</g>
+<g transform="translate(970 0)">
+<text y="61" fill="#87e7dd" font-family="monospace" font-size="16" letter-spacing="2">MEGACITY   /   V2</text>
+<text y="122" class="heading" style="font-size:35px">Two rivers,</text>
+<text y="163" class="heading" style="font-size:35px">three centers</text>
+<text y="202" class="note">30 × 30 km · Proposed layout</text>
+<path d="M0 228H309M0 697H309" stroke="#47616a"/>
+<text y="273" class="heading">01   Corporate disk</text>
+<text y="302" class="note">A garden over the valley. The old<tspan x="0" dy="22">market follows the disk’s rim.</tspan></text>
+<text y="389" class="heading">02   North station</text>
+<text y="418" class="note">A second skyline grows around<tspan x="0" dy="22">a bend in the passenger line.</tspan></text>
+<text y="505" class="heading">03   West steps</text>
+<text y="534" class="note">Hillside homes and small shops<tspan x="0" dy="22">follow an older trade route.</tspan></text>
+<text y="621" class="heading">04   Industrial valley</text>
+<text y="650" class="note">Long freight trains connect two<tspan x="0" dy="22">yards below the river crossing.</tspan></text>
+<g class="note">
+<path d="M0 746H54" stroke="#7df6e6" stroke-width="4"/><text x="73" y="752">Passenger line</text>
+<path d="M0 787H54" stroke="#7df6e6" stroke-width="3" stroke-dasharray="7 6"/><text x="73" y="793">Future branch</text>
+<path d="M0 828H54" stroke="#ff995b" stroke-width="3"/><text x="73" y="834">Freight and sidings</text>
+<path d="M0 869H54" stroke="#79959f" stroke-width="2"/><text x="73" y="875">Street corridors</text>
+<path d="M0 910H54" stroke="#2b7e9e" stroke-width="10"/><text x="73" y="916">Data rivers</text>
+<path d="M0 947H54" stroke="#9baaff" stroke-width="4"/><text x="73" y="953">The Fracture · C</text>
+</g></g></svg>

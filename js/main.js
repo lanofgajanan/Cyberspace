@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { resetSeed } from "./rng.js";
-import { CITIES, getCity, getDefaultCity } from "./cities/registry.js";
+import { getCity, getDefaultCity } from "./cities/registry.js";
 import { generateGlitchCubes } from "./glitch-cubes.js";
 import { buildScene } from "./scene-builder.js";
+import { buildMegacityScene } from "./megacity-scene.js";
 import { createCameraControls } from "./camera-controls.js";
 import { createCameraReplay } from "./camera-replay.js";
 import { wireUI } from "./ui.js";
@@ -44,21 +45,15 @@ const lifecycle = createLifecycle(({ mode, onProgress }) => {
   try {
     const glitchCubes = city.hasGlitchCubes ? generateGlitchCubes(cityData.buildingBoxes) : [];
     const sceneOptions = { palette: city.palette, mode: city.id };
-    sceneObjects = buildScene(scene, cityData, glitchCubes, sceneOptions);
+    sceneObjects = city.id === "megacity"
+      ? buildMegacityScene(scene, cityData, cameraControls)
+      : buildScene(scene, cityData, glitchCubes, sceneOptions);
   } catch (error) {
     throw Object.assign(new Error("The renderer failed while building city geometry."), { code: "E_SCENE_BUILD_FAILED", cause: error });
   }
   const generationMs = performance.now() - generationStartedAt;
   const statsEl = document.getElementById("stats");
   if (statsEl) statsEl.textContent = cityData.stats;
-  if (city.id === "megacity" && cityData.diagnostics && cityData.diagnostics.terrain) {
-    const terrainCheck = cityData.diagnostics.terrain;
-    const selfCheck = `PHASE 1 TERRAIN · levels ${terrainCheck.terraceLevels} · components ${terrainCheck.components} · max slope ${terrainCheck.maxSlope.toFixed(3)} · chunks ${terrainCheck.chunkCount} · camera-ground: unavailable (free camera)`;
-    console.info(selfCheck, terrainCheck);
-    if (statsEl) statsEl.textContent = `${cityData.stats} · ${selfCheck}`;
-    const diagEl = document.getElementById("diagnostics");
-    if (diagEl) diagEl.textContent = "status: ready · Phase 1 terrain self-check emitted · camera-ground unavailable (free camera)";
-  }
   const runtimeStatsEl = document.getElementById("runtime-stats");
   if (runtimeStatsEl) {
     runtimeStatsEl.textContent =
@@ -138,7 +133,10 @@ async function selectMode(mode) {
       throw Object.assign(new Error("Generator returned no city data."), { code: "E_GENERATION_EMPTY" });
     }
     if (request !== loadRequest) return;
-    cameraControls.setPanLimit(Math.max(430, active.cityData.CITY_RADIUS || 0));
+    replay.stop();
+    cameraControls.configureWorld(city.camera, active.cityData.CITY_RADIUS);
+    ui.syncNavModeUI();
+    resetQuality();
     setLoadingProgress(78, "Building render geometry");
     cameraControls.clearReplayPose();
     if (ui && ui.syncSceneSettings && active.sceneObjects) {
@@ -154,12 +152,8 @@ async function selectMode(mode) {
 
     const diagEl = document.getElementById("diagnostics");
     if (diagEl) {
-      if (city.id === "megacity" && active.cityData.diagnostics && active.cityData.diagnostics.terrain) {
-        diagEl.textContent = "status: ready · Phase 1 terrain self-check emitted · camera-ground unavailable (free camera)";
-      } else {
-        const seedStr = city.seed === "AUTHORED" ? "authored axial" : `seed ${active.cityData.seed || city.seed}`;
-        diagEl.textContent = `status: ready · ${seedStr} · ${Math.round(active.generationMs)}ms`;
-      }
+      const seedStr = city.seed === "AUTHORED" ? "authored axial" : `seed ${active.cityData.seed || city.seed}`;
+      diagEl.textContent = `status: ready · ${seedStr} · ${Math.round(active.generationMs)}ms`;
     }
 
     // Update World Card counts
@@ -211,6 +205,26 @@ let last = performance.now();
 let statsLastAt = last;
 let statsFrameCount = 0;
 
+// Require sustained slow frames and a longer recovery to avoid oscillation.
+// Quality changes never change simulation paths or the other world profiles.
+let economy = false, slow = 0, fast = 0;
+function resetQuality() {
+  if (economy) renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  economy = false;
+  slow = fast = 0;
+}
+function adaptQuality(objects, fps) {
+  if (!objects?.setEconomy || document.hidden) return;
+  slow = fps < 27 ? slow + 1 : 0;
+  fast = fps > 50 ? fast + 1 : 0;
+  if ((!economy && slow >= 4) || (economy && fast >= 14)) {
+    economy = !economy;
+    objects.setEconomy(economy);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, economy ? 1 : 2));
+    fast = slow = 0;
+  }
+}
+
 function animate(now) {
   requestAnimationFrame(animate);
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -235,6 +249,7 @@ function animate(now) {
   if (now - statsLastAt >= 500) {
     const active = lifecycle.active;
     const fps = (statsFrameCount * 1000) / (now - statsLastAt);
+    adaptQuality(active?.sceneObjects, fps);
     const segments = active && active.cityData && active.cityData.roadList ? active.cityData.roadList.length : 0;
     const generation = active ? `${Math.round(active.generationMs)}` : "--";
 
@@ -282,4 +297,4 @@ function animate(now) {
 requestAnimationFrame(animate);
 
 window.cyberspace = { lifecycle, replay, cameraControls, ui };
-selectMode(modeSelect ? modeSelect.value : "legacy");
+selectMode(new URLSearchParams(location.search).get("city") || modeSelect?.value || "legacy");
