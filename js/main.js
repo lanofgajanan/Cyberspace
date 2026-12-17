@@ -3,12 +3,12 @@ import { resetSeed } from "./rng.js";
 import { getCity, getDefaultCity } from "./cities/registry.js";
 import { generateGlitchCubes } from "./glitch-cubes.js";
 import { buildScene } from "./scene-builder.js";
-import { buildMegacityScene } from "./megacity-scene.js";
 import { createCameraControls } from "./camera-controls.js";
 import { createCameraReplay } from "./camera-replay.js";
 import { wireUI } from "./ui.js";
 import { createLifecycle } from "./lifecycle.js";
 
+let buildMegacityScene;
 const viewportContainer = document.getElementById("viewport-container");
 const canvasWrap = document.getElementById("canvas-wrap");
 const scene = new THREE.Scene();
@@ -125,6 +125,8 @@ async function selectMode(mode) {
   if (request !== loadRequest) return;
   try {
     setLoadingProgress(20, city.loadingMessage || "Generating city geometry");
+    if (city.id === "megacity" && !buildMegacityScene)
+      ({ buildMegacityScene } = await import("./megacity-scene.js"));
     await nextFrame();
     if (request !== loadRequest) return;
     setLoadingProgress(35, "Generating city geometry");
@@ -144,6 +146,13 @@ async function selectMode(mode) {
     }
     if (ui && ui.syncWorldProfileUI) {
       ui.syncWorldProfileUI(city.id);
+    }
+    if (request === 1 && city.id === "megacity") {
+      const view = new URLSearchParams(location.search).get("view");
+      if (Object.hasOwn(city.camera.presets, view)) {
+        const preset = city.camera.presets[view];
+        cameraControls.applyPreset(view, true, preset.follow ? active.sceneObjects.follow(preset) : null);
+      }
     }
     const modeStatusEl = document.getElementById("mode-status");
     if (modeStatusEl) {

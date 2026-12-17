@@ -2,7 +2,40 @@ import { buildFreight, freightViews } from "./megacity-freight.js";
 import * as T from "../map/vendor/three.js";
 import { buildLine } from "./megacity-line.js";
 
+import { generateCorridor } from "../js/cities/megacity.js";
+import { buildExpressway } from "../js/megacity-expressway.js";
+
+export const roadViews = {
+  expressway: [
+    [-3440, 775, 1870],
+    [-3680, 224, 1410],
+    "04C   /   LOW QUAY",
+    "Two crossings",
+    "The amber ramp passes above the through lanes twice. Follow either lane east to the Garden District.",
+    1120,
+  ],
+  drive: [[0, 0, 0], [0, 0, 0], "TRADE ROAD   /   EASTBOUND", "Drive east", ""],
+  flyover: [[0, 0, 0], [0, 0, 0], "LOW QUAY   /   UPPER RAMP", "Over the station", ""],
+  concourse: [
+    [-2650, 320, 1080],
+    [-2350, 267, 885],
+    "RIM APPROACH   /   LEVEL 230",
+    "Sky concourse",
+    "The same beams that carry the viaduct now support shops, apartments and overhead passages.",
+    2470,
+  ],
+  arcade: [[0, 0, 0], [0, 0, 0], "CONCOURSE   /   EASTBOUND", "Under the shops", "", 2470],
+  arrival: [
+    [-1580, 415, 914],
+    [-1510, 217, 567],
+    "GARDEN DISTRICT   /   ARRIVAL",
+    "At the rim",
+    "The road reaches the outer promenade. Look below the deck for the old market.",
+    3470,
+  ],
+};
 export const rideViews = {
+  ...roadViews,
   transit: [[0, 0, 0], [0, 0, 0], "LINE 01   /   ON BOARD", "Follow train", ""],
   cab: [[0, 0, 0], [0, 0, 0], "LINE 01   /   DRIVER VIEW", "Front window", ""],
   exchange: [
@@ -48,7 +81,14 @@ export const rideViews = {
 const $ = (s) => document.querySelector(s);
 
 export function rideController(scene, network, render, renderer, freight = false) {
-  const data = freight ? buildFreight(network) : buildLine(network);
+  const corridor = freight ? null : generateCorridor(network);
+  const highway = corridor && buildExpressway(corridor.highway);
+  const data = freight ? buildFreight(network) : buildLine(network, corridor);
+  if (highway) {
+    data.streetsGroup.add(highway.root);
+    data.train.add(highway.traffic);
+  }
+  let driving = false;
   const views = freight ? freightViews : rideViews;
   const map = freight ? "freightmap" : "linemap";
   const home = freight ? "freight" : "transit";
@@ -122,10 +162,12 @@ export function rideController(scene, network, render, renderer, freight = false
     $("#stationTicks").replaceChildren();
     scrub.setAttribute(
       "aria-label",
-      "Train position from " + line.stations[0].name + " to " + line.stations.at(-1).name,
+      driving
+        ? "Distance from the old trade road"
+        : "Train position from " + line.stations[0].name + " to " + line.stations.at(-1).name,
     );
     rate.textContent = speed + "×";
-    for (const s of line.stations) {
+    for (const s of driving ? [] : line.stations) {
       const mark = document.createElement("option");
       mark.value = Math.round(((s.m - start) / (end - start)) * 10000);
       mark.label = s.name;
@@ -144,6 +186,31 @@ export function rideController(scene, network, render, renderer, freight = false
     frame;
   let state = move(time);
   function update() {
+    if (driving) {
+      const length = corridor.highway.road.length;
+      const m = (time * highway.speed) % length;
+      const upper = active === "flyover" || active === "expressway";
+      highway.move((m + (upper ? 0 : length - highway.throughOffset)) / highway.speed);
+      move(clock.seek(2970) + time);
+      state = { m, upper };
+      const location =
+        m < 500
+          ? "Trade road"
+          : m < 2100
+            ? "Low Quay"
+            : m < 2510
+              ? "Approach"
+              : m < 2900
+                ? "Sky concourse"
+                : "Garden rim";
+      const value = (m / 1000).toFixed(2) + " km";
+      readout.textContent = value;
+      statusText.textContent = location + "  ·  3.61 km eastbound";
+      scrub.value = (m / length) * 10000;
+      scrub.setAttribute("aria-valuetext", value + " · " + location);
+      return;
+    }
+    highway?.move(time);
     state = move(time);
     marker.position.copy(line.at(state.m));
     scrub.value = ((state.m - start) / (end - start)) * 10000;
@@ -167,10 +234,9 @@ export function rideController(scene, network, render, renderer, freight = false
       }
     }
     previous = t;
-    const changed = applyRatio(ratio);
-    const before = state;
+    applyRatio(ratio);
     update();
-    if (freight || changed || state.m !== before.m || state.dir !== before.dir) render();
+    render();
     frame = requestAnimationFrame(tick);
   }
   function setRunning(on) {
@@ -180,7 +246,7 @@ export function rideController(scene, network, render, renderer, freight = false
     if (!running) applyRatio(fullRatio);
     previous = null;
     play.textContent = on ? "Ⅱ" : "▶";
-    play.setAttribute("aria-label", on ? "Pause train" : "Play train");
+    play.setAttribute("aria-label", (on ? "Pause " : "Play ") + (driving ? "drive" : "train"));
     if (on) frame = requestAnimationFrame(tick);
   }
   function toggle() {
@@ -193,7 +259,9 @@ export function rideController(scene, network, render, renderer, freight = false
   }
   function seek() {
     setRunning(false);
-    time = clock.seek(start + ((end - start) * Number(scrub.value)) / 10000);
+    time = driving
+      ? ((corridor.highway.road.length - 0.01) * Number(scrub.value)) / (10000 * highway.speed)
+      : clock.seek(start + ((end - start) * Number(scrub.value)) / 10000);
     update();
     render();
   }
@@ -206,12 +274,16 @@ export function rideController(scene, network, render, renderer, freight = false
       }
       return;
     }
-    if (!active) bindUI();
+    const wasDriving = driving;
+    driving = Object.hasOwn(roadViews, id);
+    if (!active || wasDriving !== driving) bindUI();
     $("#stationLabels").hidden = id !== map;
     const jump = views[id][5];
-    if (id === "shafts") time = clock.duration - 13;
+    if (driving) {
+      if (jump != null || !active || reset || !wasDriving) time = (jump ?? 112) / highway.speed;
+    } else if (id === "shafts") time = clock.duration - 13;
     else if (jump != null) time = clock.seek(jump);
-    else if ((!active || reset) && id !== map) time = clock.seek(initial);
+    else if ((!active || reset || wasDriving) && (id !== map || wasDriving)) time = clock.seek(initial);
     const keep = active && !reset;
     active = id;
     overview.visible = marker.visible = id === map;
@@ -219,6 +291,14 @@ export function rideController(scene, network, render, renderer, freight = false
     setRunning(keep ? running : !matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
   function track(camera, view) {
+    if (driving) {
+      const { vehicle } = corridor.highway;
+      const p = vehicle(Math.max(0, state.m - 15), state.upper);
+      const q = vehicle(state.m + 14, state.upper);
+      camera.position.set(p.x, p.y + 5, p.z);
+      camera.lookAt(q.x, q.y + 1.5, q.z);
+      return;
+    }
     if (freight) return data.track(camera, state, view);
     const { m, dir } = state;
     const cab = view === "cab";

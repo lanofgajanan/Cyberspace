@@ -24,16 +24,7 @@ export function generateMegacity(seed = 4242) {
     towers = [];
   const gold = [],
     white = [],
-    ice = [],
-    perimeter = [],
-    orbital = [];
-  const line = (layer, a, b) => layer.push(...a, ...b);
-
-  function ring(layer, x, y, z, radius, n = 48) {
-    const point = (i) => [x + radius * Math.cos((i * TAU) / n), y, z + radius * Math.sin((i * TAU) / n)];
-    for (let i = 0; i < n; i++) line(layer, point(i), point(i + 1));
-  }
-
+    ice = [];
   function box(x, base, z, w, h, d, ry = 0, layer = edgeVerts) {
     const b = { x, cy: base + h / 2, z, w, h, d, ry, c: Math.cos(ry), s: Math.sin(ry) };
     buildingBoxes.push(b);
@@ -108,7 +99,11 @@ export function generateMegacity(seed = 4242) {
     const dx = x === endX ? w / 2 : 0,
       dz = z === endZ ? w / 2 : 0;
     for (const sign of [-1, 1]) {
-      line(groundVerts, [x + sign * dx, y + 0.35, z + sign * dz], [endX + sign * dx, y + 0.35, endZ + sign * dz]);
+      line(
+        groundVerts,
+        [x + sign * dx, y + 0.35, z + sign * dz],
+        [endX + sign * dx, y + 0.35, endZ + sign * dz],
+      );
     }
     line(centerlineVerts, [x, y + 0.38, z], [endX, y + 0.38, endZ]);
   }
@@ -218,7 +213,11 @@ export function generateMegacity(seed = 4242) {
         for (const z of [79, 84, 207]) line(white, [x + dx, 5, sign * z], [x + dx, 186 + height, sign * z]);
         for (let i = 0; i < 5; i++) {
           const y = 186 + (i * height) / 5;
-          line(ice, [x + dx, y, sign * (i % 2 ? 207 : 84)], [x + dx, y + height / 5, sign * (i % 2 ? 84 : 207)]);
+          line(
+            ice,
+            [x + dx, y, sign * (i % 2 ? 207 : 84)],
+            [x + dx, y + height / 5, sign * (i % 2 ? 84 : 207)],
+          );
         }
       }
       for (let i = 0; i < 3; i++) {
@@ -265,7 +264,8 @@ export function generateMegacity(seed = 4242) {
         let prev;
         for (let x = lo + 180; x < hi - 120; x += 130) {
           const a = x * 0.0011 + side;
-          const relief = 0.58 + 0.22 * Math.cos(a) + 0.15 * Math.sin(2.6 * a) + 0.05 * Math.cos(a * 6 + t * 8);
+          const relief =
+            0.58 + 0.22 * Math.cos(a) + 0.15 * Math.sin(2.6 * a) + 0.05 * Math.cos(a * 6 + t * 8);
           const height = 1 + Math.pow(Math.sin(Math.PI * t), 2) * relief * 1240;
           const z = side * (5550 + 7000 * t + 525 * Math.sin(a) + 135 * Math.cos(4 * a + t * 6));
           const pt = [x, height, z];
@@ -343,6 +343,41 @@ export function generateMegacity(seed = 4242) {
     road(sx * 8050, 1430, sx * 11700, 1430, 30);
   }
   const routes = buildTransit({ box, line, roadList, ice, gold, groundVerts });
+  const { perimeter, orbital } = skyAndBoundary();
+  return {
+    buildingBoxes,
+    edgeVerts,
+    windowVerts,
+    groundVerts,
+    accentVerts,
+    centerlineVerts,
+    ice,
+    gold,
+    white,
+    perimeter,
+    orbital,
+    routes,
+    towers,
+    roadList,
+    seed,
+    districts,
+    extractors,
+    CITY_RADIUS: Math.SQRT2 * HALF,
+    worldSize: WORLD_SIZE,
+    stats: `30 × 30 km · 3 cores · ${buildingBoxes.length} solids · ${roadList.length} roads`,
+  };
+}
+
+const line = (layer, a, b) => layer.push(...a, ...b);
+
+function ring(layer, x, y, z, radius, n = 48) {
+  const point = (i) => [x + radius * Math.cos((i * TAU) / n), y, z + radius * Math.sin((i * TAU) / n)];
+  for (let i = 0; i < n; i++) line(layer, point(i), point(i + 1));
+}
+
+export function skyAndBoundary() {
+  const perimeter = [],
+    orbital = [];
   for (const sign of [-1, 1]) {
     for (const offset of [-2, 2]) {
       const x = sign * (HALF - 4);
@@ -371,26 +406,5 @@ export function generateMegacity(seed = 4242) {
       for (const dy of [-22, 22]) line(orbital, [x + sign * 101, y + dy, z], [x + sign * 218, y + dy, z]);
     }
   }
-  return {
-    buildingBoxes,
-    edgeVerts,
-    windowVerts,
-    groundVerts,
-    accentVerts,
-    centerlineVerts,
-    ice,
-    gold,
-    white,
-    perimeter,
-    orbital,
-    routes,
-    towers,
-    roadList,
-    seed,
-    districts,
-    extractors,
-    CITY_RADIUS: Math.SQRT2 * HALF,
-    worldSize: WORLD_SIZE,
-    stats: `30 × 30 km · 3 cores · ${buildingBoxes.length} solids · ${roadList.length} roads`,
-  };
+  return { perimeter, orbital };
 }

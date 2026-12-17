@@ -230,10 +230,10 @@ function carriage(end) {
   return group;
 }
 
-export function buildLine(network) {
-  const line = monorail(),
+export function buildLine(network, corridor) {
+  const line = corridor?.line ?? monorail(),
     clock = timetable(line),
-    growth = growNeighborhoods(network, line);
+    growth = corridor?.growth ?? growNeighborhoods(network, line);
   const { group: town, streetsGroup } = neighborhoods(growth),
     rail = new T.Group(),
     draw = batch(rail);

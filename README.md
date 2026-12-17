@@ -80,22 +80,16 @@ It generates the city from the procedural road, block and building systems, incl
 
 ### Megacity
 
-[Explore the standalone Megacity v2 preview](docs/Megacity-Streets.html) or [open it through the local server](http://localhost:8000/docs/megacity-terrain.html). Switch between terrain, streets, the Garden District, the passenger line and southern freight. The [build plan](plan.md) covers the review stops, limitations and tests. Rebuild the standalone copy with `node docs/build-megacity-preview.mjs` and a local esbuild CLI.
+Select **Megacity** in the World Inspector or [open the Garden District](http://localhost:8000/?city=megacity). Legacy remains the default world. The main viewer loads the 30 × 30 km v2 terrain, district, monorail, freight yards and expressway together.
 
-The original city remains available in the main viewer.
+- **Low Quay** frames the station and both crossings. [Upper ramp](http://localhost:8000/?city=megacity&view=Upper+ramp) follows a van over the through lanes. **Drive east** stays on the main deck. [Inside](http://localhost:8000/?city=megacity&view=Inside) starts at the entrance to the sky concourse.
+- **Garden** looks into the lawn. **Old market** takes you below the disk. **Rim Exchange** approaches the station inside an apartment block.
+- **Track metro** and **Track freight** follow scheduled trains. Pan, start flying or select another view to release the camera. Hold Shift to boost in free flight.
+- **Full map** shows the extent of the basin and the remaining expansion land. The 40–50% multilevel target is still pending measurement.
 
-Open [Megacity locally](http://localhost:8000/?city=megacity) after starting the server above, or choose **Megacity** in the World Inspector. The default world remains Legacy.
+The [standalone viewer](docs/Megacity-Streets.html) includes paused inspection, a distance slider and playback speeds. [Open 04C Road through the local server](http://localhost:8000/docs/megacity-terrain.html#expressway) or double-click the standalone file. Rebuild it with `node docs/build-megacity-preview.mjs` and a local esbuild CLI. The main viewer imports shared modules from `docs/` as well as `js/` and `map/vendor/`. Serve the entire repository root.
 
-This first build reserves a 30 × 30 km square. Three stacked districts occupy 45.5% of the combined footprint of nine residential and corporate neighborhoods. The six surrounding neighborhoods have lower blocks and open lots. This percentage excludes the industrial belt, transport corridors between districts and undeveloped terrain.
-
-* **Overview** frames three corporate towers around one plaza. **High line** looks through a building carrying the expressway and monorail. **Sky decks** shows the raised street grid.
-* **Fracture** and **River** show the two crossings. **Foundry** and **Freight** show the outer factories and loading yards. **Track train** follows a freight locomotive. Orbit or zoom to change the angle, then pan, fly or pick another view to release it.
-* **Orbital** frames one of five satellites. **Full map** shows the perimeter and space reserved for future districts.
-* Fly with WASD and hold Shift for a faster crossing. At the default speed setting, Megacity flight reaches about 330 m/s, or 1,980 m/s with Shift.
-
-Cars, monorails and freight trains follow three fixed circuits. Junction routing, deliveries, production and building interiors are future work. The renderer batches architecture and traffic and animates the river on the GPU. Sustained low frame rates reduce pixel density, facade detail, distant vehicle detail and river particles. Sustained recovery restores full detail.
-
-Run `node tests/megacity.mjs` to check the layout, tower orientation, deterministic generation, circuit continuity and sampled vehicle clearance.
+Traffic operates on the expressway and restarts at its endpoints. Routing between arbitrary streets is future work. The [build plan](plan.md) lists review stops and tests. Run `node tests/megacity-expressway.mjs` to check the current profile, both carriageways and scene cleanup. `node tests/megacity.mjs` retains regression coverage of the archived v1 layout.
 
 ### Soviet Brutalist City
 
@@ -308,9 +302,9 @@ js/
 │   ├── megacity.js
 │   │   └── Megacity profile and named camera views
 │   ├── megacity-layout.js
-│   │   └── World geometry, districts and landmarks
+│   │   └── Archived v1 layout and shared orbital and boundary geometry
 │   ├── megacity-transit.js
-│   │   └── Elevated guideways and route sampling
+│   │   └── Archived v1 transit circuits
 │   └── soviet.js
 │       └── Soviet Brutalist city generator and profile
 │
@@ -347,7 +341,7 @@ js/
 │       dot-shader visuals
 │
 ├── megacity-scene.js
-│   └── Megacity rendering, animated rail and road traffic, particle river
+│   └── Megacity v2 scene, animated rail and road traffic, display layers
 │
 ├── scene-builder.js
 │   └── Converts generated data into Three.js GPU objects

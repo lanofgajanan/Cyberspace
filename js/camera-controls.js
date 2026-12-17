@@ -356,7 +356,12 @@ export function createCameraControls(camera, domElement, options) {
     if (followTarget) {
       const target = followTarget();
       targetCamTarget.x = target.x;
+      targetCamTarget.y = target.y ?? targetCamTarget.y;
       targetCamTarget.z = target.z;
+      if (target.heading !== undefined) {
+        const delta = target.heading - targetAzimuth;
+        targetAzimuth += Math.atan2(Math.sin(delta), Math.cos(delta));
+      }
     }
     const sp = camRadius * 0.01 * panSpeedScale;
     // camera sits at +sin(az), +cos(az) from camTarget, so "forward" points the opposite way

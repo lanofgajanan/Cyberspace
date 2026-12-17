@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { megacityCity } from "../js/cities/megacity.js";
+// Archived v1 circuit and layout regression coverage.
+import { generateMegacity } from "../js/cities/megacity-layout.js";
 import { sampleRoute } from "../js/cities/megacity-transit.js";
 import { localPoint } from "../js/geometry.js";
 
-const city = megacityCity.generate();
+const city = generateMegacity();
 assert.equal(city.worldSize, 30000);
-assert.deepEqual(megacityCity.generate(), city, "The same profile must regenerate the same streets and buildings");
+assert.deepEqual(generateMegacity(), city, "The same profile must regenerate the same streets and buildings");
 for (const b of city.buildingBoxes) {
   assert.ok(b.w > 0 && b.d > 0 && b.h > 0);
   for (const u of [-1, 1])
@@ -66,5 +67,5 @@ for (const route of city.routes) {
   }
 }
 console.log(
-  `Megacity passed • ${(share * 100).toFixed(1)}% of neighborhood area in stacked districts • 3 clear circuits`,
+  `Archived Megacity v1 passed • ${(share * 100).toFixed(1)}% of neighborhood area in stacked districts • 3 clear circuits`,
 );

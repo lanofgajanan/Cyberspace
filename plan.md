@@ -1,6 +1,23 @@
 # Megacity v2 · Build the city around the hill
 
-## Phase 4B · Southern freight in review
+## Phase 4C · Low Quay expressway in review
+
+[Open the City tab](index.html?city=megacity) · [Follow the upper ramp](index.html?city=megacity&view=Upper+ramp) · [Enter the concourse](index.html?city=megacity&view=Inside) · [Inspect the drive offline](docs/Megacity-Streets.html#expressway)
+
+**Megacity in the World Inspector now loads v2.** The main app shows the Garden District, 9,184 buildings along the passenger corridor, both rail services and the new road together. Legacy remains the default. The portfolio is unchanged.
+
+| Review stop | What to look for |
+| --- | --- |
+| [Low Quay](docs/megacity-terrain.html#expressway) | Look for the amber ramp above the through lanes at both crossings. Line 01 passes below. |
+| [Drive east](docs/megacity-terrain.html#drive) and [Upper ramp](docs/megacity-terrain.html#flyover) | Pause the drive and switch between the two routes at the same distance along the main road. |
+| [Concourse](docs/megacity-terrain.html#concourse) and [Inside](docs/megacity-terrain.html#arcade) | Follow the exposed ribs into a covered shopping street with apartments and footbridges overhead. |
+| [Garden rim](docs/megacity-terrain.html#arrival) | The deck joins the outer promenade at 230.5 m. Look down toward the old market. |
+
+The main alignment runs 3.61 km from the old trade road. The upper ramp shares its progress along that alignment so the two traffic streams rejoin in sequence. Vehicles run on a schedule and restart at the ends. Intersections across the wider city still need routing. The main camera stops at the rim. The standalone drive loops and supports 1×, 4× and 12× playback.
+
+**Next after review · Phase 5.** Extend the inhabited streets along the approaches to the river crossings and the industrial yards. Check the view from the monorail for abrupt gaps. Measure stacked neighborhoods against the developed footprint before expanding farther.
+
+## Phase 4B · Southern freight
 
 [Follow freight](docs/megacity-terrain.html#freight) · [Ride in the cab](docs/megacity-terrain.html#haulcab) · [Open the freight map](docs/megacity-terrain.html#freightmap) · [Open the offline build](docs/Megacity-Streets.html)
 
@@ -14,9 +31,7 @@ The 31.37 km line carries a train with two locomotives and 54 wagons. The consis
 | [Fracture](docs/megacity-terrain.html#gorge) | A 615 m crossing at the southern route C alignment joins two tunnels. The train can span the entire opening with both locomotives inside the ridge. |
 | [Foundry](docs/megacity-terrain.html#furnaces) | The wagons unload before the train reverses. The return journey carries empty flatcars. |
 
-The [freight profile](js/cities/megacity-freight.js) and passenger line share [curve sampling and timetable calculations](js/cities/megacity-rail.js). The freight train follows a fixed schedule. The factories, lifting equipment and cargo changes are a visual simulation. The cranes run their own cycles, and the yard sidings have stationary wagons. There is no resource economy or dispatch system. The main world selector and portfolio are unchanged.
-
-**Next** · After freight review, build the expressway connection. Follow the old trade road, braid the ramps around a station, then take one lane into a building at a different street level. Test merges and clearances before adding road traffic.
+The [freight profile](js/cities/megacity-freight.js) and passenger line share [curve sampling and timetable calculations](js/cities/megacity-rail.js). The freight train follows a fixed schedule. The factories, lifting equipment and cargo changes are a visual simulation. The cranes run their own cycles, and the yard sidings have stationary wagons. There is no resource economy or dispatch system.
 
 ## Phase 4A · Line 01
 
@@ -34,7 +49,7 @@ The preview starts on the approach to Rim Exchange. The 17.83 km guideway covers
 
 **Keep the city continuous.** Build out from actual roads, turn with the contours and leave space for waterways, steep ground and the guideway. The [growth generator](js/cities/megacity-growth.js) adds 9,237 buildings in the Transit view, including the neighborhoods at either end. With the current seed, 20.7% of new buildings lie within 10° of a cardinal axis. Along the rail line, the greatest sampled distance to a new building center is 193.3 m. This samples every 100 m where shoreline clearance exceeds 20 m. Both measurements describe this corridor only.
 
-**Scope.** This is a separate Cyberspace preview. The new side streets show the shape of future neighborhoods. They do not yet support vehicle routing. The passenger service is available under 04A Rail. The freight service is available under 04B Freight. The earlier phase tabs preserve the less developed studies for comparison.
+**Scope.** The standalone viewer isolates each phase for inspection. The new side streets show the shape of future neighborhoods. They do not yet support vehicle routing. The passenger service is available under 04A Rail. The freight service is available under 04B Freight. The earlier phase tabs preserve the less developed studies for comparison.
 
 ## Phase 3 · Garden district
 
@@ -59,7 +74,7 @@ The lifts and stairs show physical connections. Passenger movement and routing b
 
 [Fly the street network](docs/megacity-terrain.html#streets) · [Follow the trade road](docs/megacity-terrain.html#trade) · [Inspect the quays](docs/megacity-terrain.html#quays) · [See the market](docs/megacity-terrain.html#market) · [West Steps](docs/megacity-terrain.html#west) · [North Station](docs/megacity-terrain.html#station)
 
-The 30 × 30 km footprint is approved. This pass covers three neighborhoods and the routes between them. The wider basin stays open for later growth. The [street generator](js/cities/megacity-streets.js) uses the same local meters as the terrain. The original world remains available in the Cyberspace selector.
+The 30 × 30 km footprint is approved. This pass covers three neighborhoods and the routes between them. The wider basin stays open for later growth. The [street generator](js/cities/megacity-streets.js) uses the same local meters as the terrain. The City tab uses these same streets.
 
 | Place | Street layout | What to check |
 | --- | --- | --- |
@@ -78,7 +93,7 @@ The 30 × 30 km footprint is approved. This pass covers three neighborhoods and 
 
 [Fly the 30 × 30 km basin](docs/megacity-terrain.html#wide) · [Garden valley](docs/megacity-terrain.html#valley) · [The Fracture](docs/megacity-terrain.html#rift) · [Below the rim](docs/megacity-terrain.html#depth)
 
-**Review gate** · Fly through each phase, collect feedback and revise the layout before expanding it. The Cyberspace world selector still runs v1. This preview loads the new [terrain generator](js/cities/megacity-terrain.js) in isolation. Serve the repository root over HTTP to open both studies.
+**Review gate** · Fly through each phase, collect feedback and revise the layout before expanding it. This preview loads the new [terrain generator](js/cities/megacity-terrain.js) in isolation. Serve the repository root over HTTP to open both studies.
 
 - **Landscape D** combines a hilly central basin with mountain ranges at the edges. The two main rivers meet east of the future garden. A narrow channel links them through the central valley.
 - **Controls** · Drag to orbit, scroll to zoom, use WASD to fly, Q/E to descend or climb and Shift to boost. On touchscreens, pinch to zoom and drag with two fingers to move. Reset restores the selected viewpoint.
@@ -89,7 +104,7 @@ The 30 × 30 km footprint is approved. This pass covers three neighborhoods and 
 
 **First district** · A 3 km corporate disk spans a river valley. Houses climb both banks beneath it. The towers face a separate garden suspended over the water. Five irregular openings reveal downtown, including an apartment block whose owners refused to sell.
 
-**District study** · [Open the interactive study](docs/megacity-disk.html#section) through the local Cyberspace server. Try **Valley** to look around from the river, **Garden** to see the three bridges, and **Old flats** to find the rooftop. Move the lift slider to see which structures belong to the ground. The lift is a viewing tool. The main scene still runs v1.
+**District study** · [Open the interactive study](docs/megacity-disk.html#section) through the local Cyberspace server. Try **Valley** to look around from the river, **Garden** to see the three bridges, and **Old flats** to find the rooftop. Move the lift slider to see which structures belong to the ground. The lift is a viewing tool.
 
 [Six real-world photo references and feedback board](docs/megacity-references.html) · [Street comparison](docs/megacity-streets.png) · [Disk plan](docs/megacity-park.svg) · [District section](docs/megacity-section.svg)
 
@@ -216,7 +231,7 @@ Use one 3D centerline for the guideway, vehicle positions and camera targets. Sa
 | 1 · Geography · Approved | Inspect the terrain, river forks, settlement sites and crossing locations in the flyable preview | The three centers have distinct shapes and reasons to occupy their sites. |
 | 2 · Streets · Approved | Lay out old hillside lanes, river crossings, contour roads and frontage parcels around the three centers | The routes follow natural grades and leave room for stairs and future stations. |
 | 3 · Pilot · Approved | Fit the 3 km disk into a 3.6 × 3.6 km valley pilot and build the old market along its rim | A continuous route reaches every level in the section. All three terraces overlook the lawn. Check the openings into downtown and all three entrances from the market. |
-| 4 · Movement · Freight in review | One operating monorail corridor through the pilot, then the freight and expressway connections | Train tracking works through internal bends, grades, portals and junctions. |
+| 4 · Movement · Expressway in review | One operating monorail corridor through the pilot, then the freight and expressway connections | Train tracking works through internal bends, grades, portals and junctions. |
 | 5 · Growth | Extend the successful street and parcel rules to the remaining districts | No mirrored district copies. Housing thins toward the edge and clusters around stations. The stacked area check passes. |
 | 6 · Detail and performance | Shop bays, roof services, industrial transfers, neighborhood silhouettes and distance-based detail | Compare the same flythrough in normal and reduced detail, then verify the phone view and switching worlds. |
 
@@ -226,10 +241,12 @@ Use one 3D centerline for the guideway, vehicle positions and camera targets. Sa
 
 ## Implementation checks
 
+- [x] Run `node tests/megacity-expressway.mjs` for both merges, crossover height, rail clearance, building setbacks, the rendered road surface, camera tracking and scene disposal.
+
 - [x] Run `node tests/megacity-freight.mjs` for the freight route, station grades, wagon alignment, clearance through each shed, tunnel mask, crossing order and cargo changes.
 
 - [x] Run `node tests/megacity-monorail.mjs` to check the [rail centerline and clock](js/cities/megacity-monorail.js), level stops, bogie positions, station portals, terrain clearance, dry support sites, reproducibility, orientation and distances between neighborhoods.
-- [ ] Integrate the branch streets with the routable graph and validate all road junctions before adding road traffic. Recheck the swept clearance of trains and bridge stays on any route change.
+- [ ] Integrate the branch streets with the routable graph and validate all road junctions before routing traffic beyond the expressway. Recheck the swept clearance of trains and bridge stays on any route change.
 
 - [x] Run `node tests/megacity-pilot.mjs` to check plot foundations, frontage orientation, street clearance, the three lift connections, the five deck openings, terrace sightlines and the holdout during deck lift.
 
@@ -237,10 +254,10 @@ Use one 3D centerline for the guideway, vehicle positions and camera targets. Sa
 
 - [x] Test pilot elevations, river continuity, dry rift edges, industrial clearings and world bounds with `node tests/megacity-terrain.mjs`.
 
-- [ ] In [megacity-layout.js](js/cities/megacity-layout.js), replace repeated rectangular neighborhoods with terrain, a street graph and frontage-based parcels. Keep the generator deterministic.
-- [ ] In [megacity-transit.js](js/cities/megacity-transit.js), replace fixed-height circuits with 3D paths, station approaches and connected junctions. Update [megacity-scene.js](js/megacity-scene.js) to use the same positions and orientations.
-- [ ] Update [camera presets](js/cities/megacity.js) and [camera controls](js/camera-controls.js) to follow elevation as well as horizontal movement.
+- [x] Use the [v2 profile](js/cities/megacity.js), terrain and frontage parcels in [the main renderer](js/megacity-scene.js). Keep the old layout and fixed circuits for regression tests.
+- [x] Share 3D paths, station approaches, timetables and road positions between the standalone and main views.
+- [x] Update [camera presets](js/cities/megacity.js) and [camera controls](js/camera-controls.js) to follow elevation and road bends.
 - [ ] Update [Megacity tests](tests/megacity.mjs) to use irregular footprints, stacked street connectivity, gradient continuity, train clearance, repeatable seeds and accessible paths from the market to the park and terraces. Check that low buildings surround each opening, with clear views down to the older streets.
-- [ ] Run `node js/cities/validate.js all`, `node tests/megacity.mjs` and `node tests/city-map.mjs`. Check free flight, route tracking, dot view and world switching in a browser.
+- [x] Run `node js/cities/validate.js all`, `node tests/megacity.mjs` and `node tests/city-map.mjs`. Check free flight, route tracking, dot view and world switching in a browser.
 
 **Later** · Full production and freight timetables, selected interiors, the GitHub district, the companion, construction events and audio. The industrial simulation stays visual and timetable-based. Portfolio work follows the separate Cyberspace build.
