@@ -1,5 +1,43 @@
 // Eyes and targets in survey meters, shared by the City tab and the study.
+export const detailViews = {
+  lanterns: [
+    [-3970, 193.08, -618.35],
+    [-3954, 193.7, -614.68],
+    "06   /   SECOND STREET",
+    "Lantern walk",
+    "Hanging signs face the upper lane. Follow the lights along the footbridge to the tea shop.",
+  ],
+  tea: [
+    [-3956.55, 192.03, -611.9],
+    [-3954.45, 192.05, -603.6],
+    "06   /   SHOPFRONT",
+    "Tea counter",
+    "A drinks machine sits beside the split curtains. Toggle Details to compare the original shop bay.",
+  ],
+  rooftop: [
+    [-3945, 250.2, -573],
+    [-3949, 248.47, -584],
+    "06   /   ABOVE THE MARKET",
+    "Roof stalls",
+    "Three striped stalls share a terrace above the tea shop. The hillside keeps climbing beyond the roofs.",
+  ],
+  pipes: [
+    [-4002, 178, -612],
+    [-3920, 183, -623],
+    "06   /   LOWER STREET",
+    "Under the walk",
+    "The service pipes follow the grade of the upper street, 21 metres above the road.",
+  ],
+  balconies: [
+    [-4013, 200, -608],
+    [-3923, 193, -625],
+    "06   /   WEST HILLS",
+    "Second Street overlook",
+    "Look along the shop bridges. Switch off Details to compare this stretch with Phase 5.",
+  ],
+};
 export const growthViews = {
+  ...detailViews,
   landing: [
     [4800, 750, 4000],
     [2450, 106, 2490],
@@ -52,21 +90,24 @@ export const growthViews = {
 };
 export function growthPresets() {
   return Object.fromEntries(
-    Object.values(growthViews).map(([eye, [x, y, z], , name]) => {
-      const dx = eye[0] - x,
-        dy = eye[1] - y,
-        dz = eye[2] - z;
-      const radius = Math.hypot(dx, dy, dz);
-      return [
-        name,
-        {
-          target: { x, y, z },
-          radius,
-          azimuth: Math.atan2(dx, dz),
-          polar: Math.acos(dy / radius),
-          fitWidth: name === "Across the basin" ? 1.46 : 0.94,
-        },
-      ];
-    }),
+    // The overlook reuses the original Second street camera for comparison.
+    Object.values(growthViews)
+      .filter((v) => v !== detailViews.balconies)
+      .map(([eye, [x, y, z], , name]) => {
+        const dx = eye[0] - x,
+          dy = eye[1] - y,
+          dz = eye[2] - z;
+        const radius = Math.hypot(dx, dy, dz);
+        return [
+          name,
+          {
+            target: { x, y, z },
+            radius,
+            azimuth: Math.atan2(dx, dz),
+            polar: Math.acos(dy / radius),
+            fitWidth: name === "Across the basin" ? 1.46 : 0.94,
+          },
+        ];
+      }),
   );
 }

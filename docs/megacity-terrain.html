@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Megacity · Ferry Reach</title>
+    <title>Megacity · Second Street</title>
     <link rel="icon" href="data:," />
     <style>
       * {
@@ -366,6 +366,9 @@
       body:not(.district) .phase-three,
       body:not(.riding) .phase-four,
       body:not(.growth) .growth-views,
+      body:not(.detail) .detail-views,
+      body.detail .growth-views,
+      body.detail .freight-views,
       body.growth .freight-views,
       body.growth #rideStatus,
       body:not(.freight) .freight-views,
@@ -701,9 +704,11 @@
           <button data-phase="freight">04B Freight</button>
           <button data-phase="expressway">04C Road</button>
           <button data-phase="landing">05 Growth</button>
+          <button data-phase="lanterns">06 Detail</button>
         </div>
       </div>
       <div class="tools" aria-label="Map layers">
+        <button class="detail-views" id="detail-toggle" aria-pressed="true">Details</button>
         <button class="growth-views" id="new-blocks" aria-pressed="true">New blocks</button>
         <button class="phase-four" id="buildings">Buildings</button>
         <button class="phase-four" id="guideway">Rail &amp; stops</button>
@@ -770,6 +775,14 @@
       <div class="key">RIVER LEVEL &nbsp; 0 M</div>
     </main>
     <footer>
+      <nav class="phase-four detail-views" aria-label="Detail views">
+        <button data-view="lanterns">Lantern walk</button>
+        <button data-view="tea">Tea shop</button>
+        <button data-view="rooftop">Roof stalls</button>
+        <button data-view="pipes">Pipes</button>
+        <button data-view="balconies">Overlook</button>
+        <button data-view="transfer">Wagon 27</button>
+      </nav>
       <nav class="phase-four growth-views" aria-label="Neighborhood views">
         <button data-view="landing">Ferry Reach</button>
         <button data-view="basin">Basin</button>

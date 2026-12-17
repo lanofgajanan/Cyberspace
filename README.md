@@ -82,6 +82,7 @@ It generates the city from the procedural road, block and building systems, incl
 
 Select **Megacity** in the World Inspector or [open the Garden District](http://localhost:8000/?city=megacity). Legacy remains the default world. The main viewer loads the 30 × 30 km v2 terrain, district, monorail, freight yards and expressway together.
 
+- [Lantern walk](http://localhost:8000/?city=megacity&view=Lantern+walk) takes you across Second Street to the tea counter. In the [06 Detail preview](docs/Megacity-Streets.html#lanterns), toggle **Details** to compare the shopfronts, visit the roof stalls, then choose [Wagon 27](docs/Megacity-Streets.html#transfer) to watch a crane load the train. Run `node tests/megacity-details.mjs` to check the new views and freight handoffs.
 - [Ferry Reach](http://localhost:8000/?city=megacity&view=Ferry+Reach) looks across the new river crossing. [Second street](http://localhost:8000/?city=megacity&view=Second+street) enters the raised western market. In the [05 Growth study](docs/Megacity-Streets.html#basin), toggle **New blocks** to compare the same angle before and after expansion.
 - **Low Quay** frames the station and both crossings. [Upper ramp](http://localhost:8000/?city=megacity&view=Upper+ramp) follows a van over the through lanes. **Drive east** stays on the main deck. [Inside](http://localhost:8000/?city=megacity&view=Inside) starts at the entrance to the sky concourse.
 - **Garden** looks into the lawn. **Old market** takes you below the disk. **Rim Exchange** approaches the station inside an apartment block.

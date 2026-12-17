@@ -1,4 +1,5 @@
 import * as T from "../map/vendor/three.js";
+import { shopDetail, servicePipes, roofMarket, roofServices } from "./megacity-market.js";
 import { batch } from "./megacity-models.js";
 import { landingBridge } from "./megacity-crossing.js";
 
@@ -17,9 +18,10 @@ function shop(draw, b, point, end, angle) {
   box(end - 3, 0, 3.55, 3.4, 8, 0.24, ink);
   for (const sign of [-1, 1]) {
     box(end - 2.6, sign * 2.35, 0.8, 0.25, 1.55, 2.15, ink);
-    for (let u = 3; u < end - 3; u += 4) box(u, sign * 1.55, 0, 0.09, 0.09, 1, steel);
+    for (let u = 3; u < end - 6.9; u += 4) box(u, sign * 1.55, 0, 0.09, 0.09, 1, steel);
     const a = point(2.6, sign * 1.55),
-      c = point(end - 2, sign * 1.55);
+      c = point(end - 6.9, sign * 1.55);
+    box(end - 6.9, sign * 1.55, 0, 0.09, 0.09, 1, steel);
     draw.line([a[0], a[1] + 1, a[2]], [c[0], c[1] + 1, c[2]], 0xb5e5d8);
   }
 }
@@ -30,6 +32,10 @@ export function neighborhoods({ buildings, lanes, crossing }) {
   const group = new T.Group(),
     streetsGroup = new T.Group(),
     expansion = new T.Group();
+  const details = new T.Group(),
+    trim = batch(details);
+  details.name = "Second Street";
+  expansion.add(details);
   streetsGroup.add(expansion);
   if (crossing) landingBridge(expansion, crossing);
   // Keep geometry local so street-level views can cull the other banks.
@@ -62,6 +68,7 @@ export function neighborhoods({ buildings, lanes, crossing }) {
         q.y + 21 + rise,
         q.z + dx * side * 2.6 + dz * along,
       ];
+      if (market(a)) servicePipes(trim, a, b, edge, Math.atan2(dz, dx));
       streets.quad(edge(a, -1), edge(a, 1), edge(b, 1), edge(b, -1), 0x38565f);
       for (const sign of [-1, 1]) {
         streets.line(edge(a, sign), edge(b, sign), 0x8eddd7);
@@ -107,13 +114,33 @@ export function neighborhoods({ buildings, lanes, crossing }) {
     const end = len - b.d / 2 + 1;
     streets.quad(point(0, -1.6), point(0, 1.6), point(end, 1.6), point(end, -1.6), 0x3f5458);
     for (const sign of [-1, 1]) streets.line(point(0, sign * 1.6), point(end, sign * 1.6), 0xbcd2bc);
-    if (market(b) && b.style <= 0.84) shop(streets, b, point, end, Math.atan2(dz, dx));
+    if (market(b) && b.style <= 0.84) {
+      const angle = Math.atan2(dz, dx);
+      shop(streets, b, point, end, angle);
+      shopDetail(trim, b, point, end, angle);
+      if (b.style < 0.53 && b.h <= 80 && b.w >= 22 && b.d >= 21) roofMarket(trim, b);
+    }
     if (b.style > 0.84) {
       const [u, h, v] = point(end - 4, 0);
       streets.box(u, b.foot, v, 4, h - b.foot + 3, 4, b.angle, [0x1a353d, 0xc28d62], 3);
       streets.box(u, h + 3, v, 4.4, 1, 4.4, b.angle, [0xc6875a, 0xffc978]);
     }
   }
+  trim.finish();
+  const services = new T.Group(),
+    roofs = batch(services);
+  services.name = "District rooftops";
+  streetsGroup.add(services);
+  for (const b of buildings) {
+    if (b.w < 24 || b.d < 20 || b.landing) continue;
+    if (
+      b.kind === "works"
+        ? b.style < 0.06
+        : b.h >= 90 && (b.kind === "north" || b.kind === "avenue" || b.style < 0.16)
+    )
+      roofServices(roofs, b);
+  }
+  roofs.finish();
   for (const draw of tiles.values()) draw.finish();
   tiles.clear();
   const geometry = new T.BoxGeometry(),
@@ -218,5 +245,8 @@ export function neighborhoods({ buildings, lanes, crossing }) {
     expansion.visible = visible;
     for (const mesh of group.children) if (mesh.userData.expansion) mesh.visible = visible;
   }
-  return { group, streetsGroup, showExpansion };
+  function showDetails(visible) {
+    details.visible = services.visible = visible;
+  }
+  return { group, streetsGroup, showExpansion, showDetails };
 }

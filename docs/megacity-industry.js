@@ -1,6 +1,7 @@
 import * as T from "../map/vendor/three.js";
 import { batch } from "./megacity-models.js";
 import { point, localBox, orange, steel, gold } from "./megacity-freight-track.js";
+import { dwell, pitch, wagons } from "../js/cities/megacity-freight.js";
 import { surface } from "../js/cities/megacity-terrain.js";
 
 const cold = [0x155056, 0x6fe9d1],
@@ -39,7 +40,16 @@ function works(draw, f, id, streams, hoists) {
   for (const v of [-197, -116, -36, -6, 6, 27, 105, 198])
     draw.line(at(-560, -3.7, v), at(560, -3.7, v), v === 6 || v === -6 ? 0xffbc72 : 0x4396a3);
   // Repeating portal cranes leave a clear train envelope underneath.
-  for (const u of [-392, -200, -8, 184, 376]) {
+  for (const wagon of [3, 15, 27, 39, 51]) {
+    const u = (wagon - (wagons + 1) / 2) * pitch;
+    // Roller bed from the warehouse to the pick-up position.
+    box(u, -4, 28, 15.4, 4.9, 24, steel);
+    for (let i = 17; i <= 40; i++) box(u, 0.9, i, 15, 0.5, 0.52, i % 5 ? dark : theme);
+    // A covered feed hides the start and end of the roller journey.
+    box(u, 5.4, 39, 16, 0.64, 19, steel);
+    for (const x of [-7.8, 7.8]) box(u, -4, 39, 0.41, 9.4, 19, dark);
+    box(u, 5.38, 29.5, 16, 0.27, 0.29, theme);
+    for (const x of [-7.7, 7.7]) box(u + x, 0.9, 28, 0.27, 0.9, 24, theme);
     for (const v of [-29, 31]) {
       for (const d of [-6, 6]) box(u + d, floor, v, 2, 41, 3, theme);
       for (let y = 0; y < 32; y += 8) {
@@ -56,7 +66,7 @@ function works(draw, f, id, streams, hoists) {
     parts.box(0, 0, 0, 12, 1, 3, 0, gold);
     for (const x of [-5, 5]) parts.line([x, 0, 0], [x, 34, 0], 0xffdb96);
     parts.finish();
-    hoists.push({ crane, f, u });
+    hoists.push({ crane, f, u, wagon, id });
   }
   for (let j = 0; j < 7; j++) {
     const u = -450 + j * 150;
@@ -211,7 +221,7 @@ function serviceYard(draw, f, id) {
   }
 }
 
-export function buildIndustry(line) {
+export function buildIndustry(line, clock, raw, beams) {
   const group = new T.Group(),
     draw = batch(group),
     streams = [],
@@ -221,7 +231,16 @@ export function buildIndustry(line) {
     serviceYard(draw, s, i);
   });
   draw.finish();
-  group.add(...hoists.map((h) => h.crane));
+  for (const h of hoists) {
+    group.add(h.crane);
+    if (h.id === 1) continue;
+    const leg = clock.legs.find((l) => l.b.name === h.f.name);
+    const fraction = h.id === 0 ? h.wagon / wagons : 1 - h.wagon / wagons;
+    h.handoff = leg.start + leg.travel + dwell * fraction;
+    h.cargo = (h.id === 0 ? raw : beams).clone();
+    h.cargo.name = h.f.name + " wagon " + h.wagon;
+    group.add(h.cargo);
+  }
   const positions = new Float32Array(streams.length * 120 * 3),
     colors = [];
   for (const stream of streams)
@@ -232,11 +251,33 @@ export function buildIndustry(line) {
   const dust = new T.Points(geo, new T.PointsMaterial({ vertexColors: true, size: 1.6 }));
   dust.frustumCulled = false;
   group.add(dust);
-  function update(time) {
-    for (const { crane, f, u } of hoists) {
-      const t = time * 0.37 + u;
-      const v = 10 + 10 * Math.cos(t);
-      const h = 5.8 + 15 * Math.sin(t) ** 2;
+  function update(time, state) {
+    // Evaluate relative to the scheduled handoff even when seeking or
+    // replaying across the timetable boundary.
+    const { duration } = clock;
+    for (const { crane, f, u, cargo, handoff, id, wagon } of hoists) {
+      let v, h;
+      if (cargo) {
+        const delta = time - handoff;
+        const seconds = delta - duration * Math.round(delta / duration);
+        const t = id === 0 ? -seconds : seconds;
+        const phase = Math.abs(t);
+        const travel = T.MathUtils.smoothstep(phase, 1, 3);
+        v = 19 * travel;
+        const hook = id === 0 ? 4.4 : 4.56;
+        h = hook + 10 * T.MathUtils.smoothstep(phase, 0, 1) * (1 - T.MathUtils.smoothstep(phase, 3, 4));
+        // Release the load onto the rollers before lifting the empty hook.
+        const cargoY = h - hook;
+        h += 6 * (t < 0 ? T.MathUtils.smoothstep(phase, 3, 4) : T.MathUtils.smoothstep(phase, 4, 5));
+        const onTrain = state.load * wagons >= wagon;
+        cargo.visible = Math.abs(t) < 7 && !onTrain;
+        cargo.position.set(...point(f, u, cargoY, v + 19 * T.MathUtils.smoothstep(t, 4, 7)));
+        cargo.rotation.y = -f.angle;
+      } else {
+        const cycle = time * 0.37 + u;
+        v = 10 + 10 * Math.cos(cycle);
+        h = 5.8 + 15 * Math.sin(cycle) ** 2;
+      }
       crane.position.set(...point(f, u, h, v));
       crane.rotation.y = -f.angle;
       crane.scale.y = (35 - h) / 34;

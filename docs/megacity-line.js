@@ -234,7 +234,7 @@ export function buildLine(network, corridor) {
   const line = corridor?.line ?? monorail(),
     clock = timetable(line),
     growth = corridor?.growth ?? growNeighborhoods(network, line);
-  const { group: town, streetsGroup, showExpansion } = neighborhoods(growth),
+  const { group: town, streetsGroup, showExpansion, showDetails } = neighborhoods(growth),
     rail = new T.Group(),
     draw = batch(rail);
   guideway(draw, line, growth.piers);
@@ -263,5 +263,5 @@ export function buildLine(network, corridor) {
     joints.forEach((joint, i) => pose(joint, state.m + carPitch * (i - (carCount - 2) / 2)));
     return state;
   }
-  return { line, clock, town, streetsGroup, rail, train, move, showExpansion };
+  return { line, clock, town, streetsGroup, rail, train, move, showExpansion, showDetails };
 }

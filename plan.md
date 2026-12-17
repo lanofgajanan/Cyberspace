@@ -1,6 +1,26 @@
 # Megacity v2 · Build the city around the hill
 
-## Phase 5 · Growth in review
+## Phase 6 · Street detail approved
+
+[Open Lantern walk in the City tab](index.html?city=megacity&view=Lantern+walk) · [Compare the street](docs/Megacity-Streets.html#lanterns) · [Watch the freight transfer](docs/Megacity-Streets.html#transfer)
+
+In **06 Detail**, switch **Details** off and on to compare the same camera angle. The first five stops follow one stretch of Second Street. **Wagon 27** jumps to the extraction yard. Press **Reset** to replay loading there.
+
+| Stop | What to look for |
+| --- | --- |
+| [Lantern walk](docs/Megacity-Streets.html#lanterns) and [Overlook](docs/Megacity-Streets.html#balconies) | Signs face both directions along the elevated lane. Strings of lanterns lead to the entrances. |
+| [Tea shop](docs/Megacity-Streets.html#tea) | Look for a menu, cups on the sill, a drinks machine and a steaming cup on the curtain. |
+| [Roof stalls](docs/Megacity-Streets.html#rooftop) | Above the shop, three striped awnings shelter tea, bowls and rice. |
+| [Pipes](docs/Megacity-Streets.html#pipes) | The paired pipes rise and fall with the path over the lower street. |
+| [Wagon 27](docs/Megacity-Streets.html#transfer) | The middle crane lifts a container from the rollers and lowers it onto the train. |
+
+The [market models](docs/megacity-market.js) dress 68 existing shop bays and 9 roofs around Second Street. Selected rooftops elsewhere carry hill tanks, mast arrays or workshop stacks. The original parcels and street layout remain intact. Shop doors and roof access are visual details.
+
+Five cranes at Extraction and five at Foundry transfer freight to or from wagons 3, 15, 27, 39 and 51. Other wagons change loads on the existing schedule. Assembly keeps its earlier animation. Run `node tests/megacity-details.mjs` to check camera positions, layer visibility and cargo transfers across seeks and timetable loops.
+
+**Deferred** · Performance tuning, distance-based detail and physical phone profiling will follow the city build.
+
+## Phase 5 · Growth approved
 
 [Open Ferry Reach in the City tab](index.html?city=megacity&view=Ferry+Reach) · [Compare the basin](docs/Megacity-Streets.html#basin) · [Visit Second Street](docs/Megacity-Streets.html#catwalk)
 
@@ -18,8 +38,6 @@ The [expansion generator](js/cities/megacity-expansion.js) adds 22,028 buildings
 **How much is stacked?** The [growth test](tests/megacity-growth.mjs) estimates 44.0% of developed neighborhood land. It counts each 25 m cell once, using the union of lot envelopes plus 36 m for the adjacent street and frontage. The upper layer includes the corporate annulus and cells served by buildings with a physical upper walkway entrance. The test excludes water, the central lawn and industrial lots, and repeats the estimate at 50 m resolution. This is a planning estimate.
 
 **Gap check.** The test samples dry sections of the three through roads and both rail lines, excluding the pilot, operating yards, tunnels and river spans. Across 2,441 samples, the 95th percentile distance to a building center was 89 m. The largest sampled distance was 193.3 m. Open rock, the rift and the floodplain interrupt development deliberately.
-
-**Next after review · Phase 6.** Refine roof and shop details, check more ground-level approaches, and profile near and distant geometry on real phones.
 
 ## Phase 4C · Low Quay expressway
 
@@ -251,14 +269,17 @@ Use one 3D centerline for the guideway, vehicle positions and camera targets. Sa
 | 2 · Streets · Approved | Lay out old hillside lanes, river crossings, contour roads and frontage parcels around the three centers | The routes follow natural grades and leave room for stairs and future stations. |
 | 3 · Pilot · Approved | Fit the 3 km disk into a 3.6 × 3.6 km valley pilot and build the old market along its rim | A continuous route reaches every level in the section. All three terraces overlook the lawn. Check the openings into downtown and all three entrances from the market. |
 | 4 · Movement · Approved | One operating monorail corridor through the pilot, then the freight and expressway connections | Train tracking works through internal bends, grades, portals and junctions. |
-| 5 · Growth · In review | Extend the successful street and parcel rules to the remaining districts | No mirrored district copies. Housing thins toward the edge and clusters around stations. The stacked area check passes. |
-| 6 · Detail and performance | Shop bays, roof services, industrial transfers, neighborhood silhouettes and distance-based detail | Compare the same flythrough in normal and reduced detail, then verify the phone view and switching worlds. |
+| 5 · Growth · Approved | Extend the successful street and parcel rules to the remaining districts | No mirrored district copies. Housing thins toward the edge and clusters around stations. The stacked area check passes. |
+| 6 · Detail · Approved | Shop bays, roof services, industrial transfers and neighborhood silhouettes | Review the street and rooftop comparisons, then watch a transfer at wagon 27. |
+| Later · Performance | Distance-based detail and device profiling | Compare the same flythrough in normal and reduced detail, then verify the phone view and switching worlds. |
 
 **Pilot coordinates** · The pilot spans 108 × 108 drawing units at 30 units per kilometer. The river crosses the world origin beneath the garden. East is +X and south is +Z. Keep the three approaches, old diagonal street and five openings clear when placing the first station portal.
 
 **Pilot and transit review** · Show a map with buildings hidden, a low flight up the market route, and a train-follow clip. Change the layout here before repeating it across 900 km².
 
 ## Implementation checks
+
+- [x] Run `node tests/megacity-details.mjs` for close-up cameras, the detail switch and ten crane handoffs.
 
 - [x] Run `node tests/megacity-growth.mjs` for deterministic expansion, plot separation, angle distribution, layered frontage, bridge endpoints and gaps along the main corridors.
 

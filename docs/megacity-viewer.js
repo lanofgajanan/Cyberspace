@@ -44,10 +44,14 @@ async function start() {
   document.getElementById("reset").onclick = () => select("streets");
   const id = location.hash.slice(1);
   const districtView = document.querySelector("nav.phase-three [data-view='" + CSS.escape(id) + "']");
-  const freightView = !id || document.querySelector(".freight-views [data-view='" + CSS.escape(id) + "']");
+  const freightView =
+    !id || id === "transfer" || document.querySelector(".freight-views [data-view='" + CSS.escape(id) + "']");
   const transitView = document.querySelector("nav.phase-four [data-view='" + CSS.escape(id) + "']");
   const growthView =
-    !id || id === "map" || document.querySelector(".growth-views [data-view='" + CSS.escape(id) + "']");
+    !id ||
+    id === "map" ||
+    (id !== "transfer" && document.querySelector(".detail-views [data-view='" + CSS.escape(id) + "']")) ||
+    document.querySelector(".growth-views [data-view='" + CSS.escape(id) + "']");
   select(
     growthView
       ? "basin"

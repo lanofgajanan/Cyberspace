@@ -283,7 +283,11 @@ export function rideController(scene, network, render, renderer, freight = false
     if (driving) {
       if (jump != null || !active || reset || !wasDriving) time = (jump ?? 112) / highway.speed;
     } else if (id === "shafts") time = clock.duration - 13;
-    else if (jump != null) time = clock.seek(jump);
+    else if (id === "transfer") {
+      time = clock.duration - 13;
+      speed = 1;
+      rate.textContent = "1×";
+    } else if (jump != null) time = clock.seek(jump);
     else if ((!active || reset || wasDriving) && (id !== map || wasDriving)) time = clock.seek(initial);
     const keep = active && !reset && !Object.hasOwn(growthViews, active);
     active = id;
@@ -344,5 +348,6 @@ export function rideController(scene, network, render, renderer, freight = false
     overview,
     marker,
     showExpansion: data.showExpansion,
+    showDetails: data.showDetails,
   };
 }

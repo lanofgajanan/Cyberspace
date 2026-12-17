@@ -1,7 +1,8 @@
 import { sites, fracture, crossings, surface, groundAt } from "./megacity-terrain.js";
 import { railPath, timetable } from "./megacity-rail.js";
 
-export const pitch = 16,
+export const dwell = 15,
+  pitch = 16,
   wagons = 54;
 export const halfTrain = ((wagons + 2) * pitch) / 2;
 const [ex, ez] = sites.extraction,
@@ -107,7 +108,7 @@ export function freightLine() {
 }
 
 export function freightClock(line) {
-  const clock = timetable(line, { speed: 27, ramp: 43, dwell: 15 });
+  const clock = timetable(line, { speed: 27, ramp: 43, dwell });
   const raw = clock.sample;
   const [source, works, end] = line.stations;
   function sample(time) {

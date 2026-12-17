@@ -1,4 +1,4 @@
-import { growthViews } from "../js/cities/megacity-views.js";
+import { growthViews, detailViews } from "../js/cities/megacity-views.js";
 import { freightViews } from "./megacity-freight.js";
 import { geography, line } from "./megacity-geography.js";
 import { cutUniforms } from "./megacity-freight-track.js";
@@ -22,7 +22,8 @@ const terrainLayers = { models: true, labels: true, contours: true, slope: false
 const streetLayers = { roads: true, paths: true, plots: true, models: false, labels: true, contours: false };
 const transitLayers = { buildings: true, guideway: true, streetsLayer: true };
 let ride, passenger, freight;
-let expanded = true;
+let expanded = true,
+  detailed = true;
 const tracking = () => ["cab", "transit", "freight", "haulcab", "drive", "flyover", "arcade"].includes(view);
 const districtLayers = { deck: true, offices: true, homes: true, supports: true };
 const districtIds = new Set(
@@ -264,7 +265,9 @@ function render() {
   const pilot = layers === districtLayers || inRide;
   if (inRide) {
     const growth = Object.hasOwn(growthViews, view);
-    passenger.showExpansion(!growth || expanded);
+    const closeup = Object.hasOwn(detailViews, view);
+    passenger.showExpansion(!growth || closeup || expanded);
+    passenger.showDetails(closeup ? detailed : !growth);
     ride.town.visible = layers.buildings;
     ride.streetsGroup.visible = layers.streetsLayer;
     if (view === "linemap" || view === "freightmap") ride.labels(camera, w, h);
@@ -402,7 +405,7 @@ function legend() {
 }
 function select(id, index = 0, reset = false) {
   stop = index;
-  view = districtIds.has(id) || Object.hasOwn(views, id) ? id : "landing";
+  view = districtIds.has(id) || Object.hasOwn(views, id) ? id : "lanterns";
   const inDistrict = districtIds.has(view);
   const isFreight = Object.hasOwn(freightViews, view);
   const inRide = isFreight || Object.hasOwn(rideViews, view);
@@ -424,6 +427,11 @@ function select(id, index = 0, reset = false) {
   }
   const driving = Object.hasOwn(roadViews, view);
   const growth = Object.hasOwn(growthViews, view);
+  const detail = Object.hasOwn(detailViews, view) || view === "transfer";
+  document.body.classList.toggle("detail", detail);
+  if (reset) detailed = true;
+  $("#detail-toggle").hidden = view === "transfer";
+  $("#detail-toggle").setAttribute("aria-pressed", String(detailed));
   document.body.classList.toggle("growth", growth);
   if (reset) expanded = true;
   $("#new-blocks").setAttribute("aria-pressed", String(expanded));
@@ -451,7 +459,7 @@ function select(id, index = 0, reset = false) {
     : ["terraces", "under", "bazaar"].includes(view)
       ? 72
       : 49;
-  camera.near = tracking() ? 0.12 : inDistrict ? 0.45 : 2;
+  camera.near = tracking() || detail ? 0.12 : inDistrict ? 0.45 : 2;
   camera.updateProjectionMatrix();
 
   document.body.classList.toggle("streets", streets);
@@ -463,26 +471,36 @@ function select(id, index = 0, reset = false) {
         "aria-pressed",
         String(
           b.dataset.phase ===
-            (growth
-              ? "landing"
-              : driving
-                ? "expressway"
-                : isFreight
-                  ? "freight"
-                  : inRide
-                    ? "transit"
-                    : inDistrict
-                      ? "district"
-                      : streets
-                        ? "streets"
-                        : "terrain"),
+            (detail
+              ? "lanterns"
+              : growth
+                ? "landing"
+                : driving
+                  ? "expressway"
+                  : isFreight
+                    ? "freight"
+                    : inRide
+                      ? "transit"
+                      : inDistrict
+                        ? "district"
+                        : streets
+                          ? "streets"
+                          : "terrain"),
         ),
       ),
     );
   for (const [key, visible] of Object.entries(layers))
     $("#" + key).setAttribute("aria-pressed", String(visible));
   legend();
-  const [eye, focus, kicker, title] = currentView();
+  // In portrait, look across the street so both the blade and counter fit.
+  const [defaultEye, defaultFocus, kicker, title] = currentView();
+  const [eye, focus] =
+    view === "lanterns" && camera.aspect < 1.2
+      ? [
+          [-3964, 193, -626],
+          [-3954, 193, -612],
+        ]
+      : [defaultEye, defaultFocus];
   target.fromArray(focus);
   orbit.setFromVector3(new T.Vector3(...eye).sub(target));
   if (view === "wide") orbit.radius *= wideFactor(camera.aspect);
@@ -514,6 +532,11 @@ for (const key of Object.keys({ ...terrainLayers, ...streetLayers, ...districtLa
     render();
   };
 }
+$("#detail-toggle").onclick = () => {
+  detailed = !detailed;
+  $("#detail-toggle").setAttribute("aria-pressed", String(detailed));
+  render();
+};
 $("#new-blocks").onclick = () => {
   expanded = !expanded;
   $("#new-blocks").setAttribute("aria-pressed", String(expanded));
@@ -553,7 +576,7 @@ const held = new Set(),
 let flying = false;
 
 function zoom(mult) {
-  orbit.radius = clamp(orbit.radius * mult, 30, 80000);
+  orbit.radius = clamp(orbit.radius * mult, Object.hasOwn(detailViews, view) ? 1 : 30, 80000);
 }
 function move(right, up, forward) {
   const delta = new T.Vector3(right, up, -forward).applyQuaternion(camera.quaternion);

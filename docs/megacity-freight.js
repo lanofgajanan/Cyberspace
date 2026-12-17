@@ -66,11 +66,11 @@ function cargo(prefab) {
 export function buildFreight(network, line = freightLine()) {
   const clock = freightClock(line);
   const rail = buildTrack(line),
-    train = new T.Group(),
-    works = buildIndustry(line);
+    train = new T.Group();
   const flat = vehicle(),
     raw = cargo(false),
     beams = cargo(true);
+  const works = buildIndustry(line, clock, raw, beams);
   const cars = Array.from({ length: wagons + 2 }, (_, i) => {
     const car = i === 0 ? vehicle(-1) : i === wagons + 1 ? vehicle(1) : flat.clone();
     if (i > 0 && i <= wagons) car.add(raw.clone(), beams.clone());
@@ -79,7 +79,7 @@ export function buildFreight(network, line = freightLine()) {
   });
   function move(time) {
     const state = clock.sample(time);
-    works.update(time);
+    works.update(time, state);
     for (const [i, car] of cars.entries()) {
       const m = state.m + (i - (wagons + 1) / 2) * pitch;
       const f = line.frame(m, 5.4),
@@ -129,6 +129,13 @@ export function buildFreight(network, line = freightLine()) {
 
 export const freightViews = {
   ...growthViews,
+  transfer: [
+    [-8706, 116, 7990],
+    [-8741, 106, 7975],
+    "06   /   EXTRACTION",
+    "Wagon 27",
+    "Follow the centre crane from the rollers to the train. Reset to replay loading.",
+  ],
   freight: [[0, 0, 0], [0, 0, 0], "FREIGHT   /   54 WAGONS", "Southern line", ""],
   haulcab: [[0, 0, 0], [0, 0, 0], "FREIGHT   /   FRONT WINDOW", "Driver’s view", ""],
   shafts: [
