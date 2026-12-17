@@ -17,7 +17,7 @@ function randomSource(seed) {
 
 // Hermite tangents are bounded by the shorter neighboring block. Unequal
 // approach lengths cannot push a short turn back across itself.
-function smooth(points) {
+export function smooth(points) {
   const path = [];
   for (let i = 1; i < points.length; i++) {
     const [a, b, c, d] = [points[i - 2] ?? points[i - 1], points[i - 1], points[i], points[i + 1] ?? points[i]];

@@ -3,6 +3,9 @@ import { generateStreets } from "./megacity-streets.js";
 import { monorail } from "./megacity-monorail.js";
 import { growNeighborhoods } from "./megacity-growth.js";
 import { expressway } from "./megacity-expressway.js";
+import { extendDistricts } from "./megacity-expansion.js";
+import { freightLine } from "./megacity-freight.js";
+import { growthPresets } from "./megacity-views.js";
 
 const SEED = 4029;
 
@@ -11,7 +14,9 @@ export function generateCorridor(network) {
   const growth = growNeighborhoods(network, line, SEED);
   const highway = expressway(network, line, growth.lanes);
   growth.buildings = growth.buildings.filter(highway.clear);
-  return { line, growth, highway };
+  const freight = freightLine();
+  extendDistricts(network, growth, line, freight, highway, SEED);
+  return { line, growth, highway, freight };
 }
 
 function generate() {
@@ -52,6 +57,16 @@ function generate() {
       tag: "lane",
       y: a.y,
     });
+  const { from, to } = corridor.growth.crossing;
+  roadList.push({
+    pts: [
+      [from.x, from.z],
+      [to.x, to.z],
+    ],
+    width: 28,
+    tag: "bridge",
+    y: from.y,
+  });
   const centerlineVerts = [];
   for (const { a, b } of network.edges) {
     for (const index of [a, b]) {
@@ -88,10 +103,10 @@ export const megacityCity = {
   badge: "02",
   kicker: "30 × 30 KM",
   description:
-    "Ride the Low Quay expressway through the sky concourse. Follow Line 01 or cross the Fracture with Southern Freight.",
+    "Cross Ferry Reach, explore the hillside walkways or follow Southern Freight through the workshop quarter.",
   seed: String(SEED),
   seedNumber: SEED,
-  chunks: "3 CORRIDORS",
+  chunks: "5 REGIONS",
   status: "MEGACITY ONLINE",
   loadingMessage: "Surveying the Garden District",
   hasGlitchCubes: false,
@@ -104,6 +119,7 @@ export const megacityCity = {
       overview: view(0, 380, 0, 2780, 0.29, 1.04, 0.94),
       street: view(-1010, 155, 1110, 306, -1.22, 1.05),
       isometric: view(-900, 150, 0, 6900, -0.75, 0.8),
+      ...growthPresets(),
       "Low Quay": view(-3680, 226, 1410, 710, 0.34, 0.71, 0.88),
       Concourse: view(-2340, 265, 880, 390, -0.85, 1.27),
       "Drive east": { ...view(-4790, 198, 1400, 13, -1.2, 1.38), follow: "road" },

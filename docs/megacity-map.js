@@ -6,9 +6,10 @@ import { sites, surface, fracture } from "../js/cities/megacity-terrain.js";
 import { openings } from "../js/cities/megacity-pilot.js";
 
 import { monorail } from "../js/cities/megacity-monorail.js";
-import { growNeighborhoods } from "../js/cities/megacity-growth.js";
+import { generateCorridor } from "../js/cities/megacity.js";
 import { freightLine } from "../js/cities/megacity-freight.js";
 const frames = {
+  basin: [1700, 1900, 26100, 17400],
   freightmap: [1800, 3700, 26100, 16500],
   linemap: [0, -1100, 17700, 10800],
   district: [0, 0, 3850, 3700],
@@ -104,8 +105,13 @@ export function streetMap(canvas) {
     stroke(paths.foot, foot, scale > 0.05 ? 1.45 : 0.7, 0.85);
     stroke(paths.avenue, roads, 2.4, 0.94);
     stroke(paths.trade, roads, 3, 1);
-    if (view === "linemap" || view === "freightmap") {
-      growth ??= growNeighborhoods(network, line);
+    if (view === "linemap" || view === "freightmap" || view === "basin") {
+      growth ??= generateCorridor(network).growth;
+      const { from, to } = growth.crossing;
+      const bridge = new Path2D();
+      bridge.moveTo(from.x, from.z);
+      bridge.lineTo(to.x, to.z);
+      stroke(bridge, ink, 2.5, 1);
       ctx.globalAlpha = 0.53;
       ctx.fillStyle = ink;
       for (const { x, z, w, d, angle } of growth.buildings) {
@@ -115,10 +121,12 @@ export function streetMap(canvas) {
         ctx.fillRect(-w / 2, -d / 2, w, d);
         ctx.restore();
       }
-      const linePath = new Path2D();
-      for (const { x, z } of (view === "freightmap" ? freight : line).points) linePath.lineTo(x, z);
-      stroke(linePath, base, 6, 1);
-      stroke(linePath, roads, 3, 1);
+      for (const route of view === "basin" ? [freight, line] : [view === "freightmap" ? freight : line]) {
+        const linePath = new Path2D();
+        for (const { x, z } of route.points) linePath.lineTo(x, z);
+        stroke(linePath, base, 6, 1);
+        stroke(linePath, roads, 3, 1);
+      }
     }
     if (view === "district") {
       const slab = new Path2D();
@@ -148,7 +156,7 @@ export function streetMap(canvas) {
     }
     ctx.restore();
     ctx.globalAlpha = 1;
-    const overview = view === "streets" || view === "trade";
+    const overview = view === "streets" || view === "trade" || view === "basin";
     const labels =
       view === "freightmap"
         ? freight.stations.map((s) => [s.name, s.x, s.z])

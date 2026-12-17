@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Megacity · Low Quay expressway</title>
+    <title>Megacity · Ferry Reach</title>
     <link rel="icon" href="data:," />
     <style>
       * {
@@ -365,6 +365,9 @@
       body:not(.streets) .phase-two,
       body:not(.district) .phase-three,
       body:not(.riding) .phase-four,
+      body:not(.growth) .growth-views,
+      body.growth .freight-views,
+      body.growth #rideStatus,
       body:not(.freight) .freight-views,
       body.freight .passenger-views,
       body.driving .passenger-views,
@@ -578,7 +581,7 @@
       .tracking #info {
         width: auto;
       }
-      @media (max-width: 940px) {
+      @media (max-width: 1120px) {
         .riding .help {
           display: none;
         }
@@ -604,7 +607,7 @@
         header .tools.phases {
           width: 100%;
           display: grid;
-          grid-template-columns: repeat(3,1fr);
+          grid-template-columns: repeat(4,1fr);
         }
         .phases button {
           flex: 1;
@@ -697,9 +700,11 @@
           <button data-phase="transit">04A Rail</button>
           <button data-phase="freight">04B Freight</button>
           <button data-phase="expressway">04C Road</button>
+          <button data-phase="landing">05 Growth</button>
         </div>
       </div>
       <div class="tools" aria-label="Map layers">
+        <button class="growth-views" id="new-blocks" aria-pressed="true">New blocks</button>
         <button class="phase-four" id="buildings">Buildings</button>
         <button class="phase-four" id="guideway">Rail &amp; stops</button>
         <button class="phase-four" id="streetsLayer">Streets</button>
@@ -765,6 +770,15 @@
       <div class="key">RIVER LEVEL &nbsp; 0 M</div>
     </main>
     <footer>
+      <nav class="phase-four growth-views" aria-label="Neighborhood views">
+        <button data-view="landing">Ferry Reach</button>
+        <button data-view="basin">Basin</button>
+        <button data-view="stepside">Upper lanes</button>
+        <button data-view="catwalk">Walkway</button>
+        <button data-view="eastbend">East bend</button>
+        <button data-view="yardtown">Workshops</button>
+        <button data-view="docks">Southwest</button>
+      </nav>
       <nav class="phase-four freight-views" aria-label="Freight views">
         <button data-view="freight">Follow train</button>
         <button data-view="haulcab">Cab</button>

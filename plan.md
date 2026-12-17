@@ -1,6 +1,27 @@
 # Megacity v2 · Build the city around the hill
 
-## Phase 4C · Low Quay expressway in review
+## Phase 5 · Growth in review
+
+[Open Ferry Reach in the City tab](index.html?city=megacity&view=Ferry+Reach) · [Compare the basin](docs/Megacity-Streets.html#basin) · [Visit Second Street](docs/Megacity-Streets.html#catwalk)
+
+In **05 Growth**, select **Basin** and toggle **New blocks**. The camera stays fixed while the extensions, walkways and suspension bridge appear or disappear. The comparison preserves the original passenger corridor. It omits the old decorative workshop strips, which have been replaced by actual parcels in the new layout.
+
+| Review stop | What to look for |
+| --- | --- |
+| [Ferry Reach](docs/megacity-terrain.html#landing) | A 2 km suspension bridge connects the old landings. Follow the far bank up toward the three corporate towers. |
+| [Upper lanes](docs/megacity-terrain.html#stepside) and [Walkway](docs/megacity-terrain.html#catwalk) | Streets climb around the west hills. Walkways sit 21 m above the road, with short bridges to shops and lift towers. |
+| [East bend](docs/megacity-terrain.html#eastbend) | The blocks turn with the river on the way to the northern rift crossing. |
+| [Workshops](docs/megacity-terrain.html#yardtown) and [Southwest](docs/megacity-terrain.html#docks) | Repair sheds follow curved service roads. The residential streets thin out toward the railway yards. |
+
+The [expansion generator](js/cities/megacity-expansion.js) adds 22,028 buildings to the original 9,184 corridor lots. This count excludes the Garden District models and factory equipment. It uses seeded side streets, frontage lots, local slope and dry ground. The elevated walkways, lifts and bridge are visible architecture. Street-to-street navigation and traffic on these new roads are still future work.
+
+**How much is stacked?** The [growth test](tests/megacity-growth.mjs) estimates 44.0% of developed neighborhood land. It counts each 25 m cell once, using the union of lot envelopes plus 36 m for the adjacent street and frontage. The upper layer includes the corporate annulus and cells served by buildings with a physical upper walkway entrance. The test excludes water, the central lawn and industrial lots, and repeats the estimate at 50 m resolution. This is a planning estimate.
+
+**Gap check.** The test samples dry sections of the three through roads and both rail lines, excluding the pilot, operating yards, tunnels and river spans. Across 2,441 samples, the 95th percentile distance to a building center was 89 m. The largest sampled distance was 193.3 m. Open rock, the rift and the floodplain interrupt development deliberately.
+
+**Next after review · Phase 6.** Refine roof and shop details, check more ground-level approaches, and profile near and distant geometry on real phones.
+
+## Phase 4C · Low Quay expressway
 
 [Open the City tab](index.html?city=megacity) · [Follow the upper ramp](index.html?city=megacity&view=Upper+ramp) · [Enter the concourse](index.html?city=megacity&view=Inside) · [Inspect the drive offline](docs/Megacity-Streets.html#expressway)
 
@@ -14,8 +35,6 @@
 | [Garden rim](docs/megacity-terrain.html#arrival) | The deck joins the outer promenade at 230.5 m. Look down toward the old market. |
 
 The main alignment runs 3.61 km from the old trade road. The upper ramp shares its progress along that alignment so the two traffic streams rejoin in sequence. Vehicles run on a schedule and restart at the ends. Intersections across the wider city still need routing. The main camera stops at the rim. The standalone drive loops and supports 1×, 4× and 12× playback.
-
-**Next after review · Phase 5.** Extend the inhabited streets along the approaches to the river crossings and the industrial yards. Check the view from the monorail for abrupt gaps. Measure stacked neighborhoods against the developed footprint before expanding farther.
 
 ## Phase 4B · Southern freight
 
@@ -231,8 +250,8 @@ Use one 3D centerline for the guideway, vehicle positions and camera targets. Sa
 | 1 · Geography · Approved | Inspect the terrain, river forks, settlement sites and crossing locations in the flyable preview | The three centers have distinct shapes and reasons to occupy their sites. |
 | 2 · Streets · Approved | Lay out old hillside lanes, river crossings, contour roads and frontage parcels around the three centers | The routes follow natural grades and leave room for stairs and future stations. |
 | 3 · Pilot · Approved | Fit the 3 km disk into a 3.6 × 3.6 km valley pilot and build the old market along its rim | A continuous route reaches every level in the section. All three terraces overlook the lawn. Check the openings into downtown and all three entrances from the market. |
-| 4 · Movement · Expressway in review | One operating monorail corridor through the pilot, then the freight and expressway connections | Train tracking works through internal bends, grades, portals and junctions. |
-| 5 · Growth | Extend the successful street and parcel rules to the remaining districts | No mirrored district copies. Housing thins toward the edge and clusters around stations. The stacked area check passes. |
+| 4 · Movement · Approved | One operating monorail corridor through the pilot, then the freight and expressway connections | Train tracking works through internal bends, grades, portals and junctions. |
+| 5 · Growth · In review | Extend the successful street and parcel rules to the remaining districts | No mirrored district copies. Housing thins toward the edge and clusters around stations. The stacked area check passes. |
 | 6 · Detail and performance | Shop bays, roof services, industrial transfers, neighborhood silhouettes and distance-based detail | Compare the same flythrough in normal and reduced detail, then verify the phone view and switching worlds. |
 
 **Pilot coordinates** · The pilot spans 108 × 108 drawing units at 30 units per kilometer. The river crosses the world origin beneath the garden. East is +X and south is +Z. Keep the three approaches, old diagonal street and five openings clear when placing the first station portal.
@@ -240,6 +259,8 @@ Use one 3D centerline for the guideway, vehicle positions and camera targets. Sa
 **Pilot and transit review** · Show a map with buildings hidden, a low flight up the market route, and a train-follow clip. Change the layout here before repeating it across 900 km².
 
 ## Implementation checks
+
+- [x] Run `node tests/megacity-growth.mjs` for deterministic expansion, plot separation, angle distribution, layered frontage, bridge endpoints and gaps along the main corridors.
 
 - [x] Run `node tests/megacity-expressway.mjs` for both merges, crossover height, rail clearance, building setbacks, the rendered road surface, camera tracking and scene disposal.
 

@@ -29,7 +29,7 @@ export function buildMegacityScene(scene, city, controls) {
   study.layers.plots.visible = false;
   const district = buildDistrict(new T.Group(), new T.Group(), city.network);
   const passenger = buildLine(city.network, city.corridor);
-  const freight = buildFreight(city.network);
+  const freight = buildFreight(city.network, city.corridor.freight);
   const highway = buildExpressway(city.corridor.highway);
   buildingMesh.add(district.ground, district.upper, highway.root, outline(city.orbital, 0x84ccdd));
   trafficLine.add(highway.traffic);

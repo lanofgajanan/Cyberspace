@@ -1,7 +1,7 @@
 import * as T from "../map/vendor/three.js";
 import { batch } from "./megacity-models.js";
 import { point, localBox, orange, steel, gold } from "./megacity-freight-track.js";
-import { surface, groundAt } from "../js/cities/megacity-terrain.js";
+import { surface } from "../js/cities/megacity-terrain.js";
 
 const cold = [0x155056, 0x6fe9d1],
   dark = [0x0b1921, 0x475f69];
@@ -211,83 +211,7 @@ function serviceYard(draw, f, id) {
   }
 }
 
-// Small repair shops and apartment clusters follow the train approaches.
-// Keep development away from the open spans, cliffs and main works.
-function outskirts(draw, line) {
-  let seed = 196;
-  const rng = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  for (const sign of [-1, 1]) {
-    let prev;
-    for (let m = 0; m < line.length; m += 42 + 32 * rng()) {
-      const f = line.frame(m);
-      if (f.x > 9800 || line.stations.some((s) => Math.abs(s.m - m) < 740)) {
-        prev = null;
-        continue;
-      }
-      const offset = sign * (168 + 60 * Math.sin(m / 383) + 22 * Math.cos(m / 165));
-      const [x, , z] = point(f, 0, 0, offset);
-      const ground = surface(x, z);
-      if (ground.shore < 55 || groundAt(x, z) === null) {
-        prev = null;
-        continue;
-      }
-      const now = [x, ground.height + 3, z];
-      if (prev) {
-        for (const d of [-5, 5])
-          draw.line(
-            [prev[0] - d * f.dz, prev[1], prev[2] + d * f.dx],
-            [x - d * f.dz, now[1], z + d * f.dx],
-            0x4a7b82,
-          );
-      }
-      prev = now;
-      const rows = Math.round(2.6 + Math.sin(m / 333) + Math.cos(m / 1400));
-      for (let j = 0; j < rows; j++) {
-        if (rng() < 0.12) continue;
-        const v = offset + sign * (47 + j * 77 + 19 * rng());
-        const [u, , w] = point(f, 0, 0, v),
-          s = surface(u, w);
-        if (s.shore < 45 || groundAt(u, w) === null) continue;
-        const h = 13 + rng() * (j === 0 ? 25 : 64),
-          a = f.angle + 0.29 * (rng() - 0.5);
-        const width = 23 + 15 * rng(),
-          depth = 24 + 30 * rng();
-        draw.box(u, s.height - 18, w, width, 18 + h, depth, a, steel, Math.floor(h / 14));
-        if (rng() < 0.54)
-          draw.box(u, s.height + h, w, width * 0.63, 5, depth * 0.58, a, rng() < 0.3 ? orange : dark);
-      }
-    }
-  }
-}
-
-// Connect the works to the southern avenue. The banks keep their setbacks,
-// and the buildings follow the tangent of each bend at different depths.
-function workshops(draw, { nodes, edges }, line) {
-  let next = 0;
-  for (const edge of edges) {
-    if (edge.title !== "South crossing") continue;
-    const a = nodes[edge.a],
-      b = nodes[edge.b];
-    next -= edge.length;
-    if (next > 0 || edge.bridge || a.z < 3960 || a.z > 7110) continue;
-    next = 80 + 21 * Math.sin(a.x * 0.01);
-    const heading = Math.atan2(b.z - a.z, b.x - a.x);
-    for (const side of [-1, 1])
-      for (let i = 0; i < 3; i++) {
-        const bias = side * (68 + i * 89 + 14 * Math.cos(a.z / 59 + i));
-        const x = a.x - bias * Math.sin(heading),
-          z = a.z + bias * Math.cos(heading);
-        const land = surface(x, z);
-        if (land.shore < 56 || line.points.some((p) => Math.abs(p.x - x) < 95 && Math.abs(p.z - z) < 95))
-          continue;
-        const direction = heading + 0.17 * Math.sin(z / 64);
-        const h = 19 + 34 * (1 + Math.cos(x / 261 + z / 357)) * 0.5;
-        draw.box(x, land.height - 14, z, 41, h + 14, 60, direction, steel, 3);
-        draw.box(x, land.height + h, z, 24, 5, 33, direction, i === 1 ? orange : dark);
-      }
-  }
-}
-export function buildIndustry(line, network) {
+export function buildIndustry(line) {
   const group = new T.Group(),
     draw = batch(group),
     streams = [],
@@ -298,11 +222,6 @@ export function buildIndustry(line, network) {
   });
   draw.finish();
   group.add(...hoists.map((h) => h.crane));
-  const town = new T.Group(),
-    shops = batch(town);
-  outskirts(shops, line);
-  workshops(shops, network, line);
-  shops.finish();
   const positions = new Float32Array(streams.length * 120 * 3),
     colors = [];
   for (const stream of streams)
@@ -340,5 +259,5 @@ export function buildIndustry(line, network) {
     }
     geo.attributes.position.needsUpdate = true;
   }
-  return { group, town, update };
+  return { group, update };
 }

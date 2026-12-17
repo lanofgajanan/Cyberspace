@@ -3,7 +3,7 @@
 import { surface } from "./megacity-terrain.js";
 
 const { sin, cos, hypot, PI } = Math;
-function index() {
+export function proximityIndex() {
   const cells = new Map();
   const key = (x, z) => Math.floor(x / 100) + Math.floor(z / 100) * 1000;
   function add(x, z, r) {
@@ -25,9 +25,9 @@ function index() {
 
 export function growNeighborhoods({ nodes, edges, parcels }, line, seed = 4029) {
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const roads = index(),
-    reserved = index(),
-    rail = index(),
+  const roads = proximityIndex(),
+    reserved = proximityIndex(),
+    rail = proximityIndex(),
     lanes = [],
     buildings = [],
     piers = [];

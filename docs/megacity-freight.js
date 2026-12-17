@@ -4,6 +4,8 @@ import { batch } from "./megacity-models.js";
 import { buildTrack, point, steel, orange, gold } from "./megacity-freight-track.js";
 import { buildIndustry } from "./megacity-industry.js";
 
+import { growthViews } from "../js/cities/megacity-views.js";
+
 const dark = [0x0c171a, 0x36505c];
 function vehicle(sign = 0) {
   const group = new T.Group(),
@@ -61,12 +63,11 @@ function cargo(prefab) {
   return group;
 }
 
-export function buildFreight(network) {
-  const line = freightLine(),
-    clock = freightClock(line);
+export function buildFreight(network, line = freightLine()) {
+  const clock = freightClock(line);
   const rail = buildTrack(line),
     train = new T.Group(),
-    works = buildIndustry(line, network);
+    works = buildIndustry(line);
   const flat = vehicle(),
     raw = cargo(false),
     beams = cargo(true);
@@ -123,10 +124,11 @@ export function buildFreight(network) {
     camera.position.set(...point(f, 0, h, side));
     camera.lookAt(target.x, target.y + (cab ? 4 : 2.8), target.z);
   }
-  return { line, clock, move, train, rail, town: works.group, streetsGroup: works.town, track };
+  return { line, clock, move, train, rail, town: works.group, streetsGroup: new T.Group(), track };
 }
 
 export const freightViews = {
+  ...growthViews,
   freight: [[0, 0, 0], [0, 0, 0], "FREIGHT   /   54 WAGONS", "Southern line", ""],
   haulcab: [[0, 0, 0], [0, 0, 0], "FREIGHT   /   FRONT WINDOW", "Driver’s view", ""],
   shafts: [

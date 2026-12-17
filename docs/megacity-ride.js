@@ -2,6 +2,7 @@ import { buildFreight, freightViews } from "./megacity-freight.js";
 import * as T from "../map/vendor/three.js";
 import { buildLine } from "./megacity-line.js";
 
+import { growthViews } from "../js/cities/megacity-views.js";
 import { generateCorridor } from "../js/cities/megacity.js";
 import { buildExpressway } from "../js/megacity-expressway.js";
 
@@ -284,11 +285,14 @@ export function rideController(scene, network, render, renderer, freight = false
     } else if (id === "shafts") time = clock.duration - 13;
     else if (jump != null) time = clock.seek(jump);
     else if ((!active || reset || wasDriving) && (id !== map || wasDriving)) time = clock.seek(initial);
-    const keep = active && !reset;
+    const keep = active && !reset && !Object.hasOwn(growthViews, active);
     active = id;
     overview.visible = marker.visible = id === map;
     update();
-    setRunning(keep ? running : !matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setRunning(
+      !Object.hasOwn(growthViews, id) &&
+        (keep ? running : !matchMedia("(prefers-reduced-motion: reduce)").matches),
+    );
   }
   function track(camera, view) {
     if (driving) {
@@ -329,5 +333,16 @@ export function rideController(scene, network, render, renderer, freight = false
   function clampTo(x, margin, w) {
     return Math.max(margin + 2, Math.min(x, w - margin - 2));
   }
-  return { select, track, town, streetsGroup, rail, labels, root, overview, marker };
+  return {
+    select,
+    track,
+    town,
+    streetsGroup,
+    rail,
+    labels,
+    root,
+    overview,
+    marker,
+    showExpansion: data.showExpansion,
+  };
 }

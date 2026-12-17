@@ -20,12 +20,13 @@ async function start() {
   status.setAttribute("aria-live", "polite");
   header.replaceChildren(title, status);
   const show = streetMap(canvas);
+  const basinButton = document.querySelector('[data-view="basin"]');
   const districtButton = document.querySelector('[data-view="district"]');
   const lineButton = document.querySelector('[data-view="linemap"]');
   const freightButton = document.querySelector('[data-view="freightmap"]');
   freightButton.textContent = "Freight";
   lineButton.textContent = "Metro";
-  document.querySelector("nav.phase-two").prepend(freightButton, lineButton, districtButton);
+  document.querySelector("nav.phase-two").prepend(basinButton, freightButton, lineButton, districtButton);
   const buttons = document.querySelectorAll("nav.phase-two button");
   function select(id) {
     if (!Array.from(buttons).some((b) => b.dataset.view === id)) id = "streets";
@@ -45,7 +46,19 @@ async function start() {
   const districtView = document.querySelector("nav.phase-three [data-view='" + CSS.escape(id) + "']");
   const freightView = !id || document.querySelector(".freight-views [data-view='" + CSS.escape(id) + "']");
   const transitView = document.querySelector("nav.phase-four [data-view='" + CSS.escape(id) + "']");
-  select(freightView ? "freightmap" : transitView ? "linemap" : districtView ? "district" : id);
+  const growthView =
+    !id || id === "map" || document.querySelector(".growth-views [data-view='" + CSS.escape(id) + "']");
+  select(
+    growthView
+      ? "basin"
+      : freightView
+        ? "freightmap"
+        : transitView
+          ? "linemap"
+          : districtView
+            ? "district"
+            : id,
+  );
 }
 start().catch(() => {
   document.querySelector("main").textContent =

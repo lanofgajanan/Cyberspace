@@ -82,14 +82,15 @@ It generates the city from the procedural road, block and building systems, incl
 
 Select **Megacity** in the World Inspector or [open the Garden District](http://localhost:8000/?city=megacity). Legacy remains the default world. The main viewer loads the 30 × 30 km v2 terrain, district, monorail, freight yards and expressway together.
 
+- [Ferry Reach](http://localhost:8000/?city=megacity&view=Ferry+Reach) looks across the new river crossing. [Second street](http://localhost:8000/?city=megacity&view=Second+street) enters the raised western market. In the [05 Growth study](docs/Megacity-Streets.html#basin), toggle **New blocks** to compare the same angle before and after expansion.
 - **Low Quay** frames the station and both crossings. [Upper ramp](http://localhost:8000/?city=megacity&view=Upper+ramp) follows a van over the through lanes. **Drive east** stays on the main deck. [Inside](http://localhost:8000/?city=megacity&view=Inside) starts at the entrance to the sky concourse.
 - **Garden** looks into the lawn. **Old market** takes you below the disk. **Rim Exchange** approaches the station inside an apartment block.
 - **Track metro** and **Track freight** follow scheduled trains. Pan, start flying or select another view to release the camera. Hold Shift to boost in free flight.
-- **Full map** shows the extent of the basin and the remaining expansion land. The 40–50% multilevel target is still pending measurement.
+- **Full map** shows the extent of the basin and the remaining expansion land. The growth test estimates 44% of developed neighborhood land is multilevel. See [the plan](plan.md) for the area calculation and exclusions.
 
 The [standalone viewer](docs/Megacity-Streets.html) includes paused inspection, a distance slider and playback speeds. [Open 04C Road through the local server](http://localhost:8000/docs/megacity-terrain.html#expressway) or double-click the standalone file. Rebuild it with `node docs/build-megacity-preview.mjs` and a local esbuild CLI. The main viewer imports shared modules from `docs/` as well as `js/` and `map/vendor/`. Serve the entire repository root.
 
-Traffic operates on the expressway and restarts at its endpoints. Routing between arbitrary streets is future work. The [build plan](plan.md) lists review stops and tests. Run `node tests/megacity-expressway.mjs` to check the current profile, both carriageways and scene cleanup. `node tests/megacity.mjs` retains regression coverage of the archived v1 layout.
+Traffic operates on the expressway and restarts at its endpoints. Routing between arbitrary streets is future work. The [build plan](plan.md) lists review stops and tests. Run `node tests/megacity-growth.mjs` to measure route gaps, lot spacing and stacked coverage. Run `node tests/megacity-expressway.mjs` to check the current profile, both carriageways and scene cleanup. `node tests/megacity.mjs` retains regression coverage of the archived v1 layout.
 
 ### Soviet Brutalist City
 

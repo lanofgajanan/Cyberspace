@@ -1,3 +1,4 @@
+import { growthViews } from "../js/cities/megacity-views.js";
 import { freightViews } from "./megacity-freight.js";
 import { geography, line } from "./megacity-geography.js";
 import { cutUniforms } from "./megacity-freight-track.js";
@@ -21,6 +22,7 @@ const terrainLayers = { models: true, labels: true, contours: true, slope: false
 const streetLayers = { roads: true, paths: true, plots: true, models: false, labels: true, contours: false };
 const transitLayers = { buildings: true, guideway: true, streetsLayer: true };
 let ride, passenger, freight;
+let expanded = true;
 const tracking = () => ["cab", "transit", "freight", "haulcab", "drive", "flyover", "arcade"].includes(view);
 const districtLayers = { deck: true, offices: true, homes: true, supports: true };
 const districtIds = new Set(
@@ -261,12 +263,15 @@ function render() {
   cutUniforms.freightView.value = isFreight;
   const pilot = layers === districtLayers || inRide;
   if (inRide) {
+    const growth = Object.hasOwn(growthViews, view);
+    passenger.showExpansion(!growth || expanded);
     ride.town.visible = layers.buildings;
     ride.streetsGroup.visible = layers.streetsLayer;
     if (view === "linemap" || view === "freightmap") ride.labels(camera, w, h);
     ride.rail.visible = layers.guideway;
     if (isFreight) {
-      passenger.town.visible = passenger.streetsGroup.visible = layers.streetsLayer;
+      passenger.town.visible = growth ? layers.buildings : layers.streetsLayer;
+      passenger.streetsGroup.visible = layers.streetsLayer;
       passenger.rail.visible = layers.guideway;
     }
   }
@@ -335,6 +340,7 @@ function render() {
 const clamp = T.MathUtils.clamp;
 const wideFactor = (aspect) => clamp(1.23 / aspect, 1, 2.12);
 function referenceFit(id, aspect) {
+  if (Object.hasOwn(growthViews, id)) return clamp((id === "basin" ? 1.5 : 1) / aspect, 1, 2.6);
   if (id === "freightmap") return clamp(1.48 / aspect, 1, 3.65);
   if (id === "gorge") return clamp(1.37 / aspect, 1, 3.0);
   if (["shafts", "mill", "furnaces", "riverhaul"].includes(id)) return clamp(1.1 / aspect, 1, 2.24);
@@ -396,7 +402,7 @@ function legend() {
 }
 function select(id, index = 0, reset = false) {
   stop = index;
-  view = districtIds.has(id) || Object.hasOwn(views, id) ? id : "expressway";
+  view = districtIds.has(id) || Object.hasOwn(views, id) ? id : "landing";
   const inDistrict = districtIds.has(view);
   const isFreight = Object.hasOwn(freightViews, view);
   const inRide = isFreight || Object.hasOwn(rideViews, view);
@@ -417,14 +423,18 @@ function select(id, index = 0, reset = false) {
     if (isFreight) passenger.marker.visible = passenger.overview.visible = false;
   }
   const driving = Object.hasOwn(roadViews, view);
+  const growth = Object.hasOwn(growthViews, view);
+  document.body.classList.toggle("growth", growth);
+  if (reset) expanded = true;
+  $("#new-blocks").setAttribute("aria-pressed", String(expanded));
   document.body.classList.toggle("driving", driving);
   document.body.classList.toggle("freight", isFreight);
-  $("#buildings").textContent = isFreight ? "Factories" : "Buildings";
+  $("#buildings").textContent = isFreight && !growth ? "Factories" : "Buildings";
   $("#guideway").textContent = isFreight ? "Tracks" : "Rail & stops";
-  $("#streetsLayer").textContent = isFreight ? "Districts" : driving ? "Roads" : "Streets";
+  $("#streetsLayer").textContent = isFreight && !growth ? "Districts" : driving ? "Roads" : "Streets";
   document.body.classList.toggle("riding", inRide);
   document.body.classList.toggle("tracking", tracking());
-  $("#ride").hidden = !inRide;
+  $("#ride").hidden = !inRide || growth;
   if (inRide) ride.select(view, reset);
   else $("#stationLabels").hidden = true;
   layers = inRide ? transitLayers : inDistrict ? districtLayers : streets ? streetLayers : terrainLayers;
@@ -453,17 +463,19 @@ function select(id, index = 0, reset = false) {
         "aria-pressed",
         String(
           b.dataset.phase ===
-            (driving
-              ? "expressway"
-              : isFreight
-                ? "freight"
-                : inRide
-                  ? "transit"
-                  : inDistrict
-                    ? "district"
-                    : streets
-                      ? "streets"
-                      : "terrain"),
+            (growth
+              ? "landing"
+              : driving
+                ? "expressway"
+                : isFreight
+                  ? "freight"
+                  : inRide
+                    ? "transit"
+                    : inDistrict
+                      ? "district"
+                      : streets
+                        ? "streets"
+                        : "terrain"),
         ),
       ),
     );
@@ -502,6 +514,11 @@ for (const key of Object.keys({ ...terrainLayers, ...streetLayers, ...districtLa
     render();
   };
 }
+$("#new-blocks").onclick = () => {
+  expanded = !expanded;
+  $("#new-blocks").setAttribute("aria-pressed", String(expanded));
+  render();
+};
 lift.oninput = render;
 for (const [i, b] of [...document.querySelectorAll("#stops button")].entries()) {
   b.onclick = () => {

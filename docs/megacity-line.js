@@ -234,14 +234,16 @@ export function buildLine(network, corridor) {
   const line = corridor?.line ?? monorail(),
     clock = timetable(line),
     growth = corridor?.growth ?? growNeighborhoods(network, line);
-  const { group: town, streetsGroup } = neighborhoods(growth),
+  const { group: town, streetsGroup, showExpansion } = neighborhoods(growth),
     rail = new T.Group(),
     draw = batch(rail);
   guideway(draw, line, growth.piers);
   line.stations.forEach((s, i) => station(draw, s, i));
   draw.finish();
   const train = new T.Group();
-  const cars = Array.from({ length: carCount }, (_, i) => carriage(i === 0 ? -1 : i === carCount - 1 ? 1 : 0));
+  const cars = Array.from({ length: carCount }, (_, i) =>
+    carriage(i === 0 ? -1 : i === carCount - 1 ? 1 : 0),
+  );
   train.add(...cars);
   const joints = Array.from(
     { length: carCount - 1 },
@@ -261,5 +263,5 @@ export function buildLine(network, corridor) {
     joints.forEach((joint, i) => pose(joint, state.m + carPitch * (i - (carCount - 2) / 2)));
     return state;
   }
-  return { line, clock, town, streetsGroup, rail, train, move };
+  return { line, clock, town, streetsGroup, rail, train, move, showExpansion };
 }
