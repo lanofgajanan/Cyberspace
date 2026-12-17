@@ -1,3 +1,4 @@
+import { officeWindows } from "./megacity-shifts.js";
 import * as T from "../map/vendor/three.js";
 import { channel as center, gardenValley as terrain } from "../js/cities/megacity-terrain.js";
 
@@ -527,6 +528,7 @@ export function buildDistrict(ground, upper, network = null) {
     }
   }
   corporateTowers(blocks);
+  officeWindows(offices);
   if (pilot) {
     // Recessed bands distinguish the three facades from the smaller offices.
     // The open terrace is on the park side of each 30 m podium.

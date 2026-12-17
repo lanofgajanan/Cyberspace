@@ -1,5 +1,9 @@
+import { marketVisitors } from "./megacity-shifts.js";
+import { cityLight } from "../js/megacity-light.js";
 import * as T from "../map/vendor/three.js";
 import { shopDetail, servicePipes, roofMarket, roofServices } from "./megacity-market.js";
+import { lightBank } from "./megacity-effects.js";
+import { streetStream } from "./megacity-stream.js";
 import { batch } from "./megacity-models.js";
 import { landingBridge } from "./megacity-crossing.js";
 
@@ -28,25 +32,19 @@ function shop(draw, b, point, end, angle) {
 
 // One reusable box per piece. Subdivide the draw list spatially so a cab
 // looking up a street doesn't submit both ends of the whole valley.
-export function neighborhoods({ buildings, lanes, crossing }) {
+export function neighborhoods({ buildings, lanes, crossing }, progressive = false) {
   const group = new T.Group(),
     streetsGroup = new T.Group(),
     expansion = new T.Group();
+  const lights = lightBank();
+  const visitors = marketVisitors();
   const details = new T.Group(),
     trim = batch(details);
   details.name = "Second Street";
   expansion.add(details);
   streetsGroup.add(expansion);
-  if (crossing) landingBridge(expansion, crossing);
-  // Keep geometry local so street-level views can cull the other banks.
-  const tiles = new Map();
-  function tile(p, extension) {
-    const key = Math.floor(p.x / 2400) + 64 * Math.floor(p.z / 2400) + (extension ? 4096 : 0);
-    if (!tiles.has(key)) tiles.set(key, batch(extension ? expansion : streetsGroup));
-    return tiles.get(key);
-  }
-  for (const { a, b, width, upper, extension } of lanes) {
-    const streets = tile(a, extension);
+  const bridge = crossing && landingBridge(expansion, crossing);
+  function lane(streets, { a, b, width, upper }) {
     const length = Math.hypot(b.x - a.x, b.z - a.z);
     const dx = (b.x - a.x) / length,
       dz = (b.z - a.z) / length;
@@ -101,10 +99,8 @@ export function neighborhoods({ buildings, lanes, crossing }) {
   }
   // Catwalks connect the front door to the upper street at the same height.
   // Each landing is tied to its actual frontage, including on bends.
-  for (const b of buildings) {
-    if (!b.landing) continue;
-    const streets = tile(b, true),
-      p = b.landing;
+  function landing(streets, b) {
+    const p = b.landing;
     const x = b.x - p.x,
       z = b.z - p.z,
       len = Math.hypot(x, z);
@@ -117,8 +113,9 @@ export function neighborhoods({ buildings, lanes, crossing }) {
     if (market(b) && b.style <= 0.84) {
       const angle = Math.atan2(dz, dx);
       shop(streets, b, point, end, angle);
-      shopDetail(trim, b, point, end, angle);
-      if (b.style < 0.53 && b.h <= 80 && b.w >= 22 && b.d >= 21) roofMarket(trim, b);
+      visitors.queue(point, end, angle, b.style);
+      shopDetail(trim, b, point, end, angle, lights.emit);
+      if (b.style < 0.53 && b.h <= 80 && b.w >= 22 && b.d >= 21) roofMarket(trim, b, lights.emit);
     }
     if (b.style > 0.84) {
       const [u, h, v] = point(end - 4, 0);
@@ -126,7 +123,33 @@ export function neighborhoods({ buildings, lanes, crossing }) {
       streets.box(u, h + 3, v, 4.4, 1, 4.4, b.angle, [0xc6875a, 0xffc978]);
     }
   }
+  // Keep all fine market geometry together, including the supporting
+  // lanes. This also keeps the comparison toggle independent of streaming.
+  const fronts = batch(expansion);
+  const queuedLanes = [],
+    queuedLandings = [];
+  for (const l of lanes) {
+    if (l.upper && market(l.a)) lane(fronts, l);
+    else queuedLanes.push(l);
+  }
+  for (const b of buildings) {
+    if (!b.landing) continue;
+    if (market(b)) landing(fronts, b);
+    else queuedLandings.push(b);
+  }
+  fronts.finish();
   trim.finish();
+  const setLights = lights.finish(details);
+  visitors.finish(details);
+  const stream = streetStream(queuedLanes, queuedLandings, (tile, onLines) => {
+    const layer = tile.extension ? expansion : streetsGroup;
+    const streets = batch(layer);
+    for (const l of tile.lanes) lane(streets, l);
+    for (const b of tile.landings) landing(streets, b);
+    const lines = streets.finish();
+    onLines?.(lines);
+  });
+  if (!progressive) stream.finish();
   const services = new T.Group(),
     roofs = batch(services);
   services.name = "District rooftops";
@@ -141,54 +164,95 @@ export function neighborhoods({ buildings, lanes, crossing }) {
       roofServices(roofs, b);
   }
   roofs.finish();
-  for (const draw of tiles.values()) draw.finish();
-  tiles.clear();
   const geometry = new T.BoxGeometry(),
     chunks = new Map();
+  const uniforms = { cityLight, scan: { value: false }, interior: { value: false }, clock: { value: 0 } };
   const material = new T.ShaderMaterial({
+    uniforms,
     vertexShader: `
-     varying vec3 local,size,n,ink;
-     varying float dist;
+     attribute float scheduled;
+     varying vec3 local,size,n,ink,viewRay;
+     varying float dist,clockWeight;
      void main(){
        vec4 p=instanceMatrix*vec4(position,1.);
+       clockWeight=scheduled;
        local=position;
        size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
        n=normal;
        ink=instanceColor;
+       viewRay=(p.xyz-cameraPosition)*mat3(instanceMatrix)/size;
        dist=distance(p.xyz,cameraPosition);
        gl_Position=projectionMatrix*viewMatrix*p;
      }`,
     fragmentShader: `
-     varying vec3 local,size,n,ink;
-     varying float dist;
+     uniform bool scan,interior;
+     uniform float clock,cityLight;
+     varying vec3 local,size,n,ink,viewRay;
+     varying float dist,clockWeight;
      void main(){
        vec2 uv=(abs(n.x)>.5?local.zy:abs(n.y)>.5?local.xz:local.xy)+.5;
        vec2 pixels=max(fwidth(uv),vec2(.00001));
        vec2 edge=min(uv,1.-uv)/pixels;
        float trace=1.-smoothstep(.3,1.18,min(edge.x,edge.y));
-       vec3 col=ink*(.038+.065*max(n.y,0.)+.017*n.x-.012*n.z);
+       float lightLevel=cityLight*clockWeight;
+       float ambient=1.+lightLevel*(lightLevel>0.?1.45:.76);
+       vec3 col=ambient*ink*(.038+.065*max(n.y,0.)+.017*n.x-.012*n.z);
+       vec2 m=uv*(abs(n.x)>.5?size.zy:abs(n.y)>.5?size.xz:size.xy);
        if(abs(n.y)<.5){
-         vec2 m=uv*vec2(abs(n.x)>.5?size.z:size.x,size.y);
          vec2 bay=m/vec2(3.6,4.2);
          float room=fract(sin(dot(floor(bay),vec2(15.7,31.2)))*335.19);
          vec2 f=fract(bay);
          float strip=step(.12,f.x)*step(f.x,.85)*step(.32,f.y)*step(f.y,.74);
          float fade=1.-smoothstep(.08,.62,fwidth(bay.y));
-         col+=mix(ink,vec3(1.,.58,.24),step(.82,room))*strip*fade*(.06+.45*step(.67,room));
+         // Each window has a stable switch-on threshold. Apartment lights
+         // fade independently at dusk without changing the original palette.
+         float lit=step(.67,room);
+         float evening=smoothstep(.55+.29*lightLevel,.64+.29*lightLevel,room);
+         float occupied=mix(lit,evening,abs(lightLevel));
+         float intensity=(.06+.45*occupied)*(1.-.43*lightLevel);
+         col+=mix(ink,vec3(1.,.58,.24),step(.82,room))*strip*fade*intensity;
+         // Trace a shallow room from the window through its local bay.
+         // Only the near facades use the recessed side walls and partitions.
+         if(interior && strip>.5 && dist<390.){
+           vec3 ray=normalize(abs(n.x)>.5?viewRay.zyx:viewRay);
+           vec2 start=(f-vec2(.12,.32))/vec2(.73,.42);
+           vec2 travel=ray.xy/max(.06,abs(ray.z))*vec2(1.1,1.7);
+           vec2 side=(step(vec2(0.),travel)-start)/(travel+vec2(.00001));
+           float t=clamp(min(side.x,side.y),0.,1.);
+           vec2 back=start+travel*t;
+           float divider=step(.46,back.x)*step(back.x,.50);
+           float sill=step(back.y,.32)*step(.22,back.x)*step(back.x,.9);
+           float shade=(t<1.?.51:1.12)*(1.-.7*max(divider,sill));
+           col*=mix(shade,1.,smoothstep(230.,390.,dist));
+         }
          col*=.52+.48*uv.y;
        }
        col=mix(col,ink*.74,trace*(1.-smoothstep(700.,5100.,dist)));
        float aerial=smoothstep(1100.,5500.,cameraPosition.y);
        vec3 fade=mix(col,vec3(.003,.01,.014),smoothstep(1100.,9700.,dist)*.89);
-       gl_FragColor=vec4(mix(fade,ink*(.39+.38*trace),aerial),1.);
+       vec3 result=mix(fade,ink*(.39*(1.+.56*lightLevel)+.38*trace),aerial);
+       if(scan){
+         // A procedural point lattice in facade metres keeps the scan
+         // attached to the building while the camera moves.
+         float spacing=.27*exp2(clamp(floor(log2(max(dist,35.)/35.)),0.,8.));
+         vec2 grid=m/spacing;
+         vec2 dd=max(fwidth(grid),vec2(.001));
+         float d=length((fract(grid)-.5)/dd);
+         float point=1.-smoothstep(.55,1.25,d);
+         float sweep=1.-smoothstep(0.,2.8,abs(mod(m.y-clock*7.,48.)-24.));
+         float strength=max(trace*.88,point*(.42+.58*sweep));
+         vec3 scanInk=mix(ink,vec3(.45,.99,1.),.46);
+         result=mix(vec3(.002,.006,.009),scanInk*strength+result*.23,1.-.88*smoothstep(800.,9700.,dist));
+       }
+       gl_FragColor=vec4(result,1.);
        #include <colorspace_fragment>
      }`,
   });
-  const temp = new T.Object3D();
+
   for (const b of buildings) {
     const { x, y, z, w, d, angle, foot, h, style, kind } = b;
     const key = Math.floor(x / 1500) + 100 * Math.floor(z / 1500) + (b.extension ? 4096 : 0);
-    if (!chunks.has(key)) chunks.set(key, []);
+    if (!chunks.has(key)) chunks.set(key, { transforms: [], colors: [], schedules: [] });
     const chunk = chunks.get(key);
     const warm = kind === "west" || (kind !== "north" && style < 0.31);
     const col =
@@ -201,16 +265,30 @@ export function neighborhoods({ buildings, lanes, crossing }) {
           : style < 0.58
             ? 0x8bbbc7
             : 0x71a8aa;
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
     function box(u, base, v, width, height, depth, color) {
-      temp.rotation.y = -angle;
-      temp.position.set(
-        x + u * Math.cos(angle) - v * Math.sin(angle),
+      // Column-major transform for a box aligned with its street.
+      chunk.transforms.push(
+        c * width,
+        0,
+        s * width,
+        0,
+        0,
+        height,
+        0,
+        0,
+        -s * depth,
+        0,
+        c * depth,
+        0,
+        x + u * c - v * s,
         base + height / 2,
-        z + u * Math.sin(angle) + v * Math.cos(angle),
+        z + u * s + v * c,
+        1,
       );
-      temp.scale.set(width, height, depth);
-      temp.updateMatrix();
-      chunk.push({ matrix: temp.matrix.clone(), color });
+      chunk.colors.push(color);
+      chunk.schedules.push(kind === "works" || (x > 9500 && Math.abs(z) < 4100) ? 0 : 1);
     }
     if (kind === "works") {
       box(0, foot, 0, w, y + h - foot, d, col);
@@ -230,13 +308,16 @@ export function neighborhoods({ buildings, lanes, crossing }) {
     if (style > 0.53 || h > 80) box(-w * 0.12, y + h, d * 0.07, w * 0.28, h > 80 ? 7 : 3, d * 0.45, 0x668789);
     if (h > 100) box(0, y + 12, 0, w + 1, 3, d + 1, 0xffc580);
   }
-  for (const [key, chunk] of chunks) {
-    const mesh = new T.InstancedMesh(geometry, material, chunk.length);
-    const color = new T.Color();
-    for (const [i, { matrix, color: hex }] of chunk.entries()) {
-      mesh.setMatrixAt(i, matrix);
-      mesh.setColorAt(i, color.set(hex));
-    }
+  const color = new T.Color();
+  for (const [key, { transforms, colors, schedules }] of chunks) {
+    // Per-instance flags belong to this chunk. Reuse the unit cube buffers.
+    const boxGeometry = new T.BufferGeometry();
+    boxGeometry.index = geometry.index;
+    boxGeometry.attributes = { ...geometry.attributes };
+    boxGeometry.setAttribute("scheduled", new T.InstancedBufferAttribute(new Float32Array(schedules), 1));
+    const mesh = new T.InstancedMesh(boxGeometry, material, colors.length);
+    mesh.instanceMatrix.array.set(transforms);
+    for (let i = 0; i < colors.length; i++) mesh.setColorAt(i, color.set(colors[i]));
     mesh.userData.expansion = key > 2048;
     mesh.computeBoundingSphere();
     group.add(mesh);
@@ -248,5 +329,15 @@ export function neighborhoods({ buildings, lanes, crossing }) {
   function showDetails(visible) {
     details.visible = services.visible = visible;
   }
-  return { group, streetsGroup, showExpansion, showDetails };
+  function quality(level, lidar) {
+    bridge?.quality(level);
+    setLights(level);
+    uniforms.scan.value = lidar;
+    uniforms.interior.value = level >= 3;
+  }
+  function tick(seconds) {
+    uniforms.clock.value = seconds;
+    bridge?.tick(seconds);
+  }
+  return { group, streetsGroup, showExpansion, showDetails, stream, quality, tick };
 }

@@ -310,7 +310,8 @@ export function createCameraControls(camera, domElement, options) {
   }
 
   function applyPreset(name, instant = false, follow = null) {
-    const preset = typeof name === "string" ? world?.presets[name] ?? PRESETS[name] : name;
+    const view = typeof name === "string" ? world?.presets[name] ?? PRESETS[name] : name;
+    const preset = camera.aspect < 1.2 && view?.portrait ? view.portrait : view;
     if (!preset) return;
     if (flying) {
       setFlyMode(false);

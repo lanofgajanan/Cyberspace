@@ -1,7 +1,18 @@
+import { prepareGrowth } from "../js/cities/megacity-cache.js";
+import { megacityCity } from "../js/cities/megacity.js";
+
 // The standalone build embeds both renderers. No network requests are needed.
 async function start() {
   try {
     if (location.hash !== "#map") {
+      if (
+        !location.hash ||
+        Array.from(document.querySelectorAll("nav.phase-four [data-view]")).some(
+          (b) => b.dataset.view === location.hash.slice(1),
+        )
+      ) {
+        await prepareGrowth(megacityCity.seedNumber);
+      }
       await import("./megacity-terrain.js");
       return;
     }

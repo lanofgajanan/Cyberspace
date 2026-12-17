@@ -4,7 +4,7 @@ import { generateStreets } from "../js/cities/megacity-streets.js";
 
 // A single draw batch per switchable layer. Ordinary lanes stay cool white,
 // the long trade road is gold and the footways are copper.
-export function buildStreetStudy(scene, network = generateStreets()) {
+export function buildStreetStudy(scene, network = generateStreets(), includePlots = true) {
   const { nodes, edges, parcels } = network;
   const layers = { roads: new T.Group(), plots: new T.Group(), paths: new T.Group() };
   scene.add(...Object.values(layers));
@@ -109,7 +109,7 @@ export function buildStreetStudy(scene, network = generateStreets()) {
       group.box(p.x, p.ground - 3, p.z, w * 0.55, p.y - p.ground + 2, w * 0.55, 0, concrete);
     group.box(p.x, p.y - 1, p.z, w, 1.07, w, 0, [0x223d44, 0x94b8b7]);
   }
-  for (const lot of parcels) {
+  for (const lot of includePlots ? parcels : []) {
     const { corners, market, district } = lot;
     const ink = market ? 0xffb46c : district === "north" ? 0x95d0fa : 0x63c8b5;
     const fill = market ? 0x724329 : district === "north" ? 0x2b5674 : 0x155049;

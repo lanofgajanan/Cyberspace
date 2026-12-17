@@ -61,7 +61,7 @@ function works(draw, f, id, streams, hoists) {
     box(u + 6, 29, 24, 6, 7, 7, steel);
     box(u + 6, 32, 24, 6.4, 2, 7.4, cold);
     const crane = new T.Group(),
-      parts = batch(crane);
+      parts = batch(crane, true);
     parts.box(0, 34, 0, 16, 2, 5, 0, orange);
     parts.box(0, 0, 0, 12, 1, 3, 0, gold);
     for (const x of [-5, 5]) parts.line([x, 0, 0], [x, 34, 0], 0xffdb96);
@@ -223,7 +223,7 @@ function serviceYard(draw, f, id) {
 
 export function buildIndustry(line, clock, raw, beams) {
   const group = new T.Group(),
-    draw = batch(group),
+    draw = batch(group, true),
     streams = [],
     hoists = [];
   line.stations.forEach((s, i) => {

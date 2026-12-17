@@ -5,23 +5,30 @@ import { growNeighborhoods } from "./megacity-growth.js";
 import { expressway } from "./megacity-expressway.js";
 import { extendDistricts } from "./megacity-expansion.js";
 import { freightLine } from "./megacity-freight.js";
+import { takeGrowth, saveGrowth } from "./megacity-cache.js";
 import { growthPresets } from "./megacity-views.js";
 
 const SEED = 4029;
 
-export function generateCorridor(network) {
+export function generateCorridor(network, useCache = false) {
   const line = monorail();
-  const growth = growNeighborhoods(network, line, SEED);
-  const highway = expressway(network, line, growth.lanes);
-  growth.buildings = growth.buildings.filter(highway.clear);
+  const cached = useCache && takeGrowth();
+  const growth = cached || growNeighborhoods(network, line, SEED);
+  // Piers were placed before the feeder streets grew around them.
+  const baseLanes = cached ? growth.lanes.filter((l) => !l.extension) : growth.lanes;
+  const highway = expressway(network, line, baseLanes);
   const freight = freightLine();
-  extendDistricts(network, growth, line, freight, highway, SEED);
-  return { line, growth, highway, freight };
+  if (!cached) {
+    growth.buildings = growth.buildings.filter(highway.clear);
+    extendDistricts(network, growth, line, freight, highway, SEED);
+    if (useCache) saveGrowth(growth, SEED);
+  }
+  return { line, growth, highway, freight, cached: !!cached };
 }
 
-function generate() {
+function generate(useCache = false) {
   const network = generateStreets();
-  const corridor = generateCorridor(network);
+  const corridor = generateCorridor(network, useCache);
   const { buildings, lanes } = corridor.growth;
   const buildingBoxes = buildings.map(({ x, z, w, d, y, h, foot, angle }) => ({
     x,
@@ -119,6 +126,7 @@ export const megacityCity = {
       overview: view(0, 380, 0, 2780, 0.29, 1.04, 0.94),
       street: view(-1010, 155, 1110, 306, -1.22, 1.05),
       isometric: view(-900, 150, 0, 6900, -0.75, 0.8),
+      "Workshop run": { ...view(1689.44,67.73,3764.37,14,0,1.07), follow:"delivery" },
       ...growthPresets(),
       "Low Quay": view(-3680, 226, 1410, 710, 0.34, 0.71, 0.88),
       Concourse: view(-2340, 265, 880, 390, -0.85, 1.27),
@@ -133,6 +141,7 @@ export const megacityCity = {
       Extraction: view(-8740, 138, 7900, 825, -0.84, 1.27),
       "Track freight": { ...view(8140, 190, 4210, 280, 0.75, 1.19), follow: "freight" },
       Fracture: view(11775, 302, 3400, 524, 0.39, 1.18),
+      "Rift echoes": view(11565, -70, 3400, 330, 1.2, 1.29),
       Foundry: view(12015, 184, 9580, 850, -2.05, 1.26),
       Orbital: view(-1200, 4680, -2472, 1060, 0.46, 1.05),
       "Full map": view(0, 0, 0, 32400, 0, 0.09, 1),

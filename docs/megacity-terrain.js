@@ -1,4 +1,5 @@
-import { growthViews, detailViews } from "../js/cities/megacity-views.js";
+import { graphicsMenu } from "../js/graphics.js";
+import { growthViews, detailViews, portraitLanterns } from "../js/cities/megacity-views.js";
 import { freightViews } from "./megacity-freight.js";
 import { geography, line } from "./megacity-geography.js";
 import { cutUniforms } from "./megacity-freight-track.js";
@@ -24,7 +25,8 @@ const transitLayers = { buildings: true, guideway: true, streetsLayer: true };
 let ride, passenger, freight;
 let expanded = true,
   detailed = true;
-const tracking = () => ["cab", "transit", "freight", "haulcab", "drive", "flyover", "arcade"].includes(view);
+const tracking = () =>
+  ["delivery", "cab", "transit", "freight", "haulcab", "drive", "flyover", "arcade"].includes(view);
 const districtLayers = { deck: true, offices: true, homes: true, supports: true };
 const districtIds = new Set(
   Array.from(document.querySelectorAll(".phase-three [data-view]"), (b) => b.dataset.view),
@@ -251,7 +253,18 @@ const views = {
 };
 const target = new T.Vector3(),
   orbit = new T.Spherical();
-let view;
+let view,
+  flying = false;
+let streamFrame = 0,
+  lastStreamPaint = 0;
+function fillStreets() {
+  streamFrame = 0;
+  if (layers !== transitLayers || !passenger?.stream.pending) return;
+  passenger.stream.advance(camera.position, graphics.level === 0);
+  if (passenger.stream.pending) streamFrame = requestAnimationFrame(fillStreets);
+  // Paused viewpoints have no continuous animation loop.
+  if (!passenger.stream.pending || performance.now() - lastStreamPaint >= 180) render();
+}
 function render() {
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
@@ -264,6 +277,10 @@ function render() {
   cutUniforms.freightView.value = isFreight;
   const pilot = layers === districtLayers || inRide;
   if (inRide) {
+    if (passenger.stream.pending && !streamFrame) {
+      passenger.stream.advance(camera.position, graphics.level === 0);
+      streamFrame = requestAnimationFrame(fillStreets);
+    }
     const growth = Object.hasOwn(growthViews, view);
     const closeup = Object.hasOwn(detailViews, view);
     passenger.showExpansion(!growth || closeup || expanded);
@@ -300,7 +317,29 @@ function render() {
   routes.visible = !!layers.routes;
   material.uniforms.contours.value = !!layers.contours;
   material.uniforms.slope.value = !!layers.slope;
+  lastStreamPaint = performance.now();
+  if (inRide) {
+    passenger.visuals(reduced.matches ? 0 : performance.now() / 1000);
+    if (!fxFrame && !ride.playing && !flying && !reduced.matches && (graphics.level >= 3 || graphics.lidar)) {
+      fxFrame = requestAnimationFrame(() => {
+        fxFrame = 0;
+        if (layers === transitLayers && !ride.playing && !flying) render();
+      });
+    }
+  }
+  graphics.updateLight();
   renderer.render(scene, camera);
+  if (inRide && (ride.playing || flying || fxFrame)) {
+    const now = performance.now();
+    if (!sampleTime) sampleTime = now;
+    samples++;
+    if (now - sampleTime >= 500) {
+      const fps = (samples * 1000) / (now - sampleTime);
+      sampleTime = now;
+      samples = 0;
+      graphics.sample(fps);
+    }
+  } else sampleTime = samples = 0;
   if (inRide) {
     for (const { el } of tags) if (!el.hidden) el.hidden = true;
     return;
@@ -409,6 +448,7 @@ function select(id, index = 0, reset = false) {
   const inDistrict = districtIds.has(view);
   const isFreight = Object.hasOwn(freightViews, view);
   const inRide = isFreight || Object.hasOwn(rideViews, view);
+  graphics.setNeighborhoods(inRide);
   const streets = Object.hasOwn(streetViews, view);
   if ((streets || inDistrict || inRide) && !study) study = buildStreetStudy(scene);
   if ((inDistrict || inRide) && !district) {
@@ -418,8 +458,11 @@ function select(id, index = 0, reset = false) {
   }
   const next = isFreight ? freight : passenger;
   if (ride && (!inRide || ride !== next)) ride.select(null);
-  if (inRide && !passenger) passenger = rideController(scene, study.network, render, renderer);
-  if (isFreight && !freight) freight = rideController(scene, study.network, render, renderer, true);
+  if (inRide && !passenger) {
+    passenger = rideController(scene, study.network, render);
+  }
+  if (inRide) passenger.quality(graphics.level, graphics.lidar);
+  if (isFreight && !freight) freight = rideController(scene, study.network, render, true);
   ride = isFreight ? freight : passenger;
   if (passenger) {
     passenger.root.visible = inRide;
@@ -471,21 +514,23 @@ function select(id, index = 0, reset = false) {
         "aria-pressed",
         String(
           b.dataset.phase ===
-            (detail
-              ? "lanterns"
-              : growth
-                ? "landing"
-                : driving
-                  ? "expressway"
-                  : isFreight
-                    ? "freight"
-                    : inRide
-                      ? "transit"
-                      : inDistrict
-                        ? "district"
-                        : streets
-                          ? "streets"
-                          : "terrain"),
+            (view === "delivery"
+              ? "delivery"
+              : detail
+                ? "lanterns"
+                : growth
+                  ? "landing"
+                  : driving
+                    ? "expressway"
+                    : isFreight
+                      ? "freight"
+                      : inRide
+                        ? "transit"
+                        : inDistrict
+                          ? "district"
+                          : streets
+                            ? "streets"
+                            : "terrain"),
         ),
       ),
     );
@@ -495,12 +540,7 @@ function select(id, index = 0, reset = false) {
   // In portrait, look across the street so both the blade and counter fit.
   const [defaultEye, defaultFocus, kicker, title] = currentView();
   const [eye, focus] =
-    view === "lanterns" && camera.aspect < 1.2
-      ? [
-          [-3964, 193, -626],
-          [-3954, 193, -612],
-        ]
-      : [defaultEye, defaultFocus];
+    view === "lanterns" && camera.aspect < 1.2 ? portraitLanterns : [defaultEye, defaultFocus];
   target.fromArray(focus);
   orbit.setFromVector3(new T.Vector3(...eye).sub(target));
   if (view === "wide") orbit.radius *= wideFactor(camera.aspect);
@@ -554,8 +594,26 @@ $("#reset").onclick = () => {
     for (const key of Object.keys(layers)) layers[key] = true;
   select(view, stop, true);
 };
+let fxFrame = 0,
+  sampleTime = 0,
+  samples = 0;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const graphics = graphicsMenu($("header"), renderer, {
+  study: true,
+  onChange(level, lidar) {
+    passenger?.quality(level, lidar);
+    if (view) render();
+  },
+});
+graphics.activate(true);
+// A paused study has no frame loop at standard quality. Only refresh the
+// slow lighting change while it is on screen, without starting the train.
+setInterval(() => {
+  if (graphics.cycling && !document.hidden && performance.now() - lastStreamPaint >= 950) render();
+}, 1000);
 function size() {
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+  graphics.resize();
   camera.aspect = canvas.clientWidth / canvas.clientHeight;
   camera.updateProjectionMatrix();
 }
@@ -573,7 +631,6 @@ window.addEventListener("hashchange", () => select(location.hash.slice(1)));
 
 const held = new Set(),
   touches = new Map();
-let flying = false;
 
 function zoom(mult) {
   orbit.radius = clamp(orbit.radius * mult, Object.hasOwn(detailViews, view) ? 1 : 30, 80000);
@@ -621,6 +678,7 @@ let last = 0;
 function fly(t) {
   if (!held.size) {
     flying = false;
+    if (layers === transitLayers && !ride.playing) render();
     return;
   }
   const axis = (a, b) => Number(held.has(a)) - Number(held.has(b));

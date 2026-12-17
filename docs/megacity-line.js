@@ -1,6 +1,7 @@
 import * as T from "../map/vendor/three.js";
 import { monorail, timetable, carCount, carPitch } from "../js/cities/megacity-monorail.js";
 import { growNeighborhoods } from "../js/cities/megacity-growth.js";
+import { lightBank, districtEffects } from "./megacity-effects.js";
 import { neighborhoods } from "./megacity-neighborhoods.js";
 import { surface } from "../js/cities/megacity-terrain.js";
 import { batch } from "./megacity-models.js";
@@ -175,7 +176,8 @@ function station(draw, s, i) {
   }
 }
 
-function carriage(end) {
+function carriage(end, lightSettings) {
+  const lights = lightBank();
   const group = new T.Group(),
     draw = batch(group);
   const shell = [0xa3c8ce, 0xd6fcff],
@@ -195,6 +197,7 @@ function carriage(end) {
     for (let j = -6; j <= 6; j += 2) {
       if (end && j === 6) continue;
       box(j, 2.14, z * 1.02, 1.73, 1.25, 0.05, Math.abs(j) === 4 ? steel : glass);
+      lights.emit([end < 0 ? -j : j, 3.24, z * 1.09], 0x80f9fb, 2.6);
       box(j, 3.24, z * 1.04, 1.48, 0.048, 0.045, ice);
       if (Math.abs(j) === 4) box(j, 0.88, z * 1.04, 0.045, 2.74, 0.06, dark);
     }
@@ -227,22 +230,33 @@ function carriage(end) {
     for (const z of [-1, 1]) box(7.74, 1.72, z, 0.06, 0.19, 0.84, [0xf8ffff, 0xffffff]);
   }
   draw.finish();
+  lightSettings.push(lights.finish(group));
   return group;
 }
 
-export function buildLine(network, corridor) {
+export function buildLine(network, corridor, progressive = false) {
   const line = corridor?.line ?? monorail(),
     clock = timetable(line),
     growth = corridor?.growth ?? growNeighborhoods(network, line);
-  const { group: town, streetsGroup, showExpansion, showDetails } = neighborhoods(growth),
+  const {
+      group: town,
+      streetsGroup,
+      showExpansion,
+      showDetails,
+      stream,
+      quality: marketQuality,
+      tick,
+    } = neighborhoods(growth, progressive),
     rail = new T.Group(),
     draw = batch(rail);
   guideway(draw, line, growth.piers);
   line.stations.forEach((s, i) => station(draw, s, i));
   draw.finish();
   const train = new T.Group();
+  const lightSettings = [];
+  const effects = districtEffects(streetsGroup);
   const cars = Array.from({ length: carCount }, (_, i) =>
-    carriage(i === 0 ? -1 : i === carCount - 1 ? 1 : 0),
+    carriage(i === 0 ? -1 : i === carCount - 1 ? 1 : 0, lightSettings),
   );
   train.add(...cars);
   const joints = Array.from(
@@ -263,5 +277,27 @@ export function buildLine(network, corridor) {
     joints.forEach((joint, i) => pose(joint, state.m + carPitch * (i - (carCount - 2) / 2)));
     return state;
   }
-  return { line, clock, town, streetsGroup, rail, train, move, showExpansion, showDetails };
+  function quality(level, lidar) {
+    marketQuality(level, lidar);
+    for (const set of lightSettings) set(level);
+    effects.setLevel(level);
+  }
+  function visuals(seconds) {
+    tick(seconds);
+    effects.update(seconds);
+  }
+  return {
+    line,
+    clock,
+    town,
+    streetsGroup,
+    rail,
+    train,
+    move,
+    showExpansion,
+    showDetails,
+    stream,
+    quality,
+    visuals,
+  };
 }

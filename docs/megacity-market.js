@@ -68,7 +68,7 @@ function vending(draw, at, box, u, v, trim) {
   box(front, 2.03, v, 0.07, 0.06, 1.14, honey);
 }
 
-export function shopDetail(draw, b, point, end, angle) {
+export function shopDetail(draw, b, point, end, angle, emit) {
   const { at, box } = frame(draw, point(0, 0), angle);
   const seed = Math.floor(b.style * 100);
   const word = ["RICE", "24H", "TEA", "BOWL"][seed % 4];
@@ -111,6 +111,8 @@ export function shopDetail(draw, b, point, end, angle) {
   for (const x of [-0.12, 0, 0.12])
     draw.path([mark(x, 0.05), mark(x - 0.03, 0.13), mark(x + 0.02, 0.19)], paper);
   vending(draw, at, box, front - 1.04, 2.53, trim);
+  emit(at(front - 2.05, 3.47, 0), paper, 2.5);
+  emit(at(front - 1.61, 1.48, 2.53), trim[1], 1.7);
   // A two-sided blade on a cantilever faces both directions of foot traffic.
   const sign = seed % 2 ? 1.52 : -1.52;
   const top = 6.7 + (seed % 4) * 0.48;
@@ -122,6 +124,7 @@ export function shopDetail(draw, b, point, end, angle) {
   box(2.5, top - height, sign, 1.51, height, 0.27, trim);
   for (const s of [-1, 1]) {
     box(2.5, top - height + 0.12, sign + s * 0.14, 1.27, height - 0.24, 0.05, dark);
+    for (let j = 0; j < word.length; j++) emit(at(2.5, top - 0.75 - 1.13 * j, sign + s * 0.21), trim[1], 2.6);
     type(draw, (x, y) => at(2.5 + s * x, top - height / 2 + y, sign + s * 0.18), word, 0.188, trim[1], true);
   }
   const cable = (t) => at(3.7 + (front - 4) * t, top - 0.6 - 1.4 * t - 1.23 * Math.sin(t * Math.PI), sign);
@@ -132,6 +135,7 @@ export function shopDetail(draw, b, point, end, angle) {
   box(front - 0.3, 3.6, sign, 0.12, top - 5.5, 0.12, steel);
   for (let i = 1; i <= 5; i++) {
     const [x, y, z] = cable(i / 6);
+    emit([x, y - 0.31, z], i % 2 ? 0xff6534 : 0xffba4d, 2.1);
     draw.box(x, y - 0.55, z, 0.4, 0.5, 0.4, angle, i % 2 ? ember : honey);
     for (const h of [-0.43, -0.28, -0.13]) draw.box(x, y + h, z, 0.414, 0.021, 0.414, angle, honey);
     draw.box(x, y - 0.08, z, 0.32, 0.08, 0.32, angle, dark);
@@ -210,7 +214,7 @@ function stall(draw, at, box, u, v, trim, kind) {
   box(u, 2.32, v + 0.89, 2.64, 0.06, 0.09, honey);
   box(u, 0, v - 0.94, 2.86, 1.34, 0.41, steel);
 }
-export function roofMarket(draw, b) {
+export function roofMarket(draw, b, emit) {
   const split = b.h > 66;
   const w = b.w * (split ? 0.7 : 1),
     d = b.d * (split ? 0.8 : 1),
@@ -258,6 +262,7 @@ export function roofMarket(draw, b) {
   );
   for (let i = 1; i < 20; i++) {
     const [x, y, z] = wire(i / 20);
+    emit([x, y - 0.2, z], i % 2 ? 0xffb651 : 0xff542f, 1.75);
     draw.box(x, y - 0.42, z, 0.28, 0.42, 0.28, b.angle, i % 2 ? honey : ember);
   }
 }

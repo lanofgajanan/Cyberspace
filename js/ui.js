@@ -652,6 +652,7 @@ export function wireUI(getSceneObjects, cameraControls, replay, camera, renderer
   // Keyboard Shortcuts: H for Help, Tab for Maximized View, Esc for Release/Close
   const uiLayer = document.getElementById("ui-layer");
   window.addEventListener("keydown", (e) => {
+    if (e.key === "Tab" && e.target.closest?.(".topbar")) return;
     if (e.key === "Tab") {
       e.preventDefault();
       if (uiLayer) uiLayer.classList.toggle("is-maximized");

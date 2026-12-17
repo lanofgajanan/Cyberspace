@@ -1,3 +1,4 @@
+import { buildDelivery } from "./megacity-delivery.js";
 import { buildFreight, freightViews } from "./megacity-freight.js";
 import * as T from "../map/vendor/three.js";
 import { buildLine } from "./megacity-line.js";
@@ -7,6 +8,7 @@ import { generateCorridor } from "../js/cities/megacity.js";
 import { buildExpressway } from "../js/megacity-expressway.js";
 
 export const roadViews = {
+  delivery: [[0, 0, 0], [0, 0, 0], "08   /   WORKSHOP QUARTER", "Workshop run", ""],
   expressway: [
     [-3440, 775, 1870],
     [-3680, 224, 1410],
@@ -81,15 +83,17 @@ export const rideViews = {
 };
 const $ = (s) => document.querySelector(s);
 
-export function rideController(scene, network, render, renderer, freight = false) {
-  const corridor = freight ? null : generateCorridor(network);
+export function rideController(scene, network, render, freight = false) {
+  const corridor = freight ? null : generateCorridor(network, true);
   const highway = corridor && buildExpressway(corridor.highway);
-  const data = freight ? buildFreight(network) : buildLine(network, corridor);
+  const delivery = corridor && buildDelivery(corridor.growth.lanes);
+  const data = freight ? buildFreight(network) : buildLine(network, corridor, true);
   if (highway) {
-    data.streetsGroup.add(highway.root);
+    data.streetsGroup.add(highway.root, delivery.root);
     data.train.add(highway.traffic);
   }
-  let driving = false;
+  let driving = false,
+    delivering = false;
   const views = freight ? freightViews : rideViews;
   const map = freight ? "freightmap" : "linemap";
   const home = freight ? "freight" : "transit";
@@ -144,28 +148,17 @@ export function rideController(scene, network, render, renderer, freight = false
     readout = $("#ride output");
   const start = line.stations[0].m,
     end = line.stations.at(-1).m;
-  const fullRatio = renderer.getPixelRatio();
-  let ratio = fullRatio,
-    slow = 0;
-  // Drop pixel density only after sustained slow frames. Pausing restores
-  // full resolution so close inspection never loses detail.
-  function applyRatio(value) {
-    if (renderer.getPixelRatio() !== value) {
-      renderer.setPixelRatio(value);
-      renderer.setSize(renderer.domElement.clientWidth, renderer.domElement.clientHeight, false);
-      return true;
-    }
-    return false;
-  }
   const statusText = $("#rideStatus");
   function bindUI() {
     $("#stationLabels").replaceChildren(...buttons.map((b) => b.button));
     $("#stationTicks").replaceChildren();
     scrub.setAttribute(
       "aria-label",
-      driving
-        ? "Distance from the old trade road"
-        : "Train position from " + line.stations[0].name + " to " + line.stations.at(-1).name,
+      delivering
+        ? "Workshop delivery timeline"
+        : driving
+          ? "Distance from the old trade road"
+          : "Train position from " + line.stations[0].name + " to " + line.stations.at(-1).name,
     );
     rate.textContent = speed + "×";
     for (const s of driving ? [] : line.stations) {
@@ -187,6 +180,27 @@ export function rideController(scene, network, render, renderer, freight = false
     frame;
   let state = move(time);
   function update() {
+    const job = delivery?.move(time);
+    if (delivering) {
+      highway.move(time);
+      move(clock.seek(2970) + time);
+      const action = job.loading
+        ? "Loading"
+        : job.unloading
+          ? "Unloading"
+          : job.waiting
+            ? "Signal hold"
+            : job.returning
+              ? "Returning empty"
+              : "To receiving";
+      const label = action + " · " + Math.round(job.speed * 3.6) + " km/h";
+      const value = Math.round(job.m) + " m";
+      readout.textContent = value;
+      statusText.textContent = label;
+      scrub.value = ((time % delivery.route.duration) / delivery.route.duration) * 10000;
+      scrub.setAttribute("aria-valuetext", value + " · " + label);
+      return;
+    }
     if (driving) {
       const length = corridor.highway.road.length;
       const m = (time * highway.speed) % length;
@@ -228,14 +242,8 @@ export function rideController(scene, network, render, renderer, freight = false
     if (previous != null) {
       const delta = t - previous;
       time += Math.min(0.35, delta / 1000) * speed;
-      slow = delta > 46 ? slow + 1 : Math.max(0, slow - 2);
-      if (slow > 22 && ratio > 0.8) {
-        ratio = Math.max(0.8, ratio * 0.8);
-        slow = 0;
-      }
     }
     previous = t;
-    applyRatio(ratio);
     update();
     render();
     frame = requestAnimationFrame(tick);
@@ -243,8 +251,7 @@ export function rideController(scene, network, render, renderer, freight = false
   function setRunning(on) {
     cancelAnimationFrame(frame);
     running = on;
-    slow = 0;
-    if (!running) applyRatio(fullRatio);
+
     previous = null;
     play.textContent = on ? "Ⅱ" : "▶";
     play.setAttribute("aria-label", (on ? "Pause " : "Play ") + (driving ? "drive" : "train"));
@@ -260,9 +267,11 @@ export function rideController(scene, network, render, renderer, freight = false
   }
   function seek() {
     setRunning(false);
-    time = driving
-      ? ((corridor.highway.road.length - 0.01) * Number(scrub.value)) / (10000 * highway.speed)
-      : clock.seek(start + ((end - start) * Number(scrub.value)) / 10000);
+    time = delivering
+      ? ((delivery.route.duration - 0.001) * Number(scrub.value)) / 10000
+      : driving
+        ? ((corridor.highway.road.length - 0.01) * Number(scrub.value)) / (10000 * highway.speed)
+        : clock.seek(start + ((end - start) * Number(scrub.value)) / 10000);
     update();
     render();
   }
@@ -275,13 +284,20 @@ export function rideController(scene, network, render, renderer, freight = false
       }
       return;
     }
+    const wasDelivering = delivering;
+    delivering = id === "delivery";
     const wasDriving = driving;
     driving = Object.hasOwn(roadViews, id);
-    if (!active || wasDriving !== driving) bindUI();
+    if (!active || wasDriving !== driving || wasDelivering !== delivering) bindUI();
     $("#stationLabels").hidden = id !== map;
     const jump = views[id][5];
-    if (driving) {
-      if (jump != null || !active || reset || !wasDriving) time = (jump ?? 112) / highway.speed;
+    if (delivering) {
+      time = 0;
+      speed = 1;
+      rate.textContent = "1×";
+    } else if (driving) {
+      if (jump != null || !active || reset || !wasDriving || wasDelivering)
+        time = (jump ?? 112) / highway.speed;
     } else if (id === "shafts") time = clock.duration - 13;
     else if (id === "transfer") {
       time = clock.duration - 13;
@@ -289,7 +305,7 @@ export function rideController(scene, network, render, renderer, freight = false
       rate.textContent = "1×";
     } else if (jump != null) time = clock.seek(jump);
     else if ((!active || reset || wasDriving) && (id !== map || wasDriving)) time = clock.seek(initial);
-    const keep = active && !reset && !Object.hasOwn(growthViews, active);
+    const keep = active && !reset && !delivering && !Object.hasOwn(growthViews, active);
     active = id;
     overview.visible = marker.visible = id === map;
     update();
@@ -299,6 +315,13 @@ export function rideController(scene, network, render, renderer, freight = false
     );
   }
   function track(camera, view) {
+    if (delivering) {
+      const { x, y, z, heading } = delivery.follow();
+      const radius = camera.aspect < 1 ? 16 : 12;
+      camera.position.set(x + radius * Math.sin(heading), y + radius * 0.55, z + radius * Math.cos(heading));
+      camera.lookAt(x, y, z);
+      return;
+    }
     if (driving) {
       const { vehicle } = corridor.highway;
       const p = vehicle(Math.max(0, state.m - 15), state.upper);
@@ -349,5 +372,11 @@ export function rideController(scene, network, render, renderer, freight = false
     marker,
     showExpansion: data.showExpansion,
     showDetails: data.showDetails,
+    stream: data.stream,
+    quality: data.quality,
+    visuals: data.visuals,
+    get playing() {
+      return running;
+    },
   };
 }

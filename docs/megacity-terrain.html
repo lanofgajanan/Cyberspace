@@ -610,7 +610,7 @@
         header .tools.phases {
           width: 100%;
           display: grid;
-          grid-template-columns: repeat(4,1fr);
+          grid-template-columns: repeat(3,1fr);
         }
         .phases button {
           flex: 1;
@@ -679,6 +679,25 @@
           max-width: 305px;
         }
       }
+      header:has(> .graphics) {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) auto;
+      }
+      header > .graphics { grid-area: 1 / 2; justify-self: end; }
+      header:has(> .graphics) > .row { grid-area: 1 / 1; }
+      header:has(> .graphics) > .tools { grid-column: 1 / -1; justify-content: flex-end; margin: 0; }
+      @media (min-width: 1640px) {
+        header:has(> .graphics) { grid-template-columns: 1fr auto auto; }
+        header:has(> .graphics) > .tools { grid-area: 1 / 2; }
+        header > .graphics { grid-column: 3; }
+      }
+      @media (max-width: 1120px) {
+        header:has(> .graphics) > .row { display: contents; }
+        header:has(> .graphics) .row > svg { display: none; }
+        header:has(> .graphics) .row > strong { display: block; grid-area: 1 / 1; }
+        header:has(> .graphics) .row > .phases { grid-area: 2 / 1 / 3 / -1; width: 100%; justify-content: space-between; }
+        header:has(> .graphics) > .tools { grid-row: 3; justify-content: center; }
+      }
     </style>
   </head>
   <body class="streets">
@@ -705,6 +724,7 @@
           <button data-phase="expressway">04C Road</button>
           <button data-phase="landing">05 Growth</button>
           <button data-phase="lanterns">06 Detail</button>
+          <button data-phase="delivery">08 Delivery</button>
         </div>
       </div>
       <div class="tools" aria-label="Map layers">
@@ -791,6 +811,7 @@
         <button data-view="eastbend">East bend</button>
         <button data-view="yardtown">Workshops</button>
         <button data-view="docks">Southwest</button>
+        <button data-view="offices">Office hours</button>
       </nav>
       <nav class="phase-four freight-views" aria-label="Freight views">
         <button data-view="freight">Follow train</button>
@@ -802,7 +823,8 @@
         <button data-view="furnaces">Foundry</button>
         <button data-view="freightmap">Line map</button>
       </nav>
-      <nav class="phase-four road-views" aria-label="Expressway views">
+      <nav class="phase-four road-views" aria-label="Road views">
+        <button data-view="delivery">Workshop run</button>
         <button data-view="expressway">Low Quay</button>
         <button data-view="drive">Drive east</button>
         <button data-view="flyover">Upper ramp</button>

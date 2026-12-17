@@ -1,3 +1,4 @@
+import * as T from "../map/vendor/three.js";
 import { batch } from "./megacity-models.js";
 
 // The deck follows the surveyed elevation at each landing. The central
@@ -16,6 +17,8 @@ export function landingBridge(group, { from, to }) {
     from.z + dz * t + (v * dx) / length,
   ];
   const pylons = [0.26, 0.72];
+  const sagHeight = (s, a, b, sag) => (1 - s) * a + s * b - 4 * s * (1 - s) * sag;
+  const span = [...pylons, 182, 182, 153];
   for (let i = 0; i < 144; i++) {
     const a = i / 144,
       b = (i + 1) / 144;
@@ -48,16 +51,12 @@ export function landingBridge(group, { from, to }) {
     }
   }
   for (const side of [-1, 1]) {
-    for (const [a, b, h1, h2, sag] of [
-      [0, 0.26, 1, 182, 41],
-      [0.26, 0.72, 182, 182, 153],
-      [0.72, 1, 182, 1, 41],
-    ]) {
+    for (const [a, b, h1, h2, sag] of [[0, 0.26, 1, 182, 41], span, [0.72, 1, 182, 1, 41]]) {
       let last;
       for (let i = 0; i <= 52; i++) {
         const s = i / 52,
           t = a + (b - a) * s,
-          h = (1 - s) * h1 + s * h2 - 4 * s * (1 - s) * sag;
+          h = sagHeight(s, h1, h2, sag);
         const top = point(t, side * 17, h);
         if (last) draw.line(last, top, 0xc8ffff);
         if (i % 2 === 1) draw.line(top, point(t, side * 14), 0x7dc4cd);
@@ -66,4 +65,41 @@ export function landingBridge(group, { from, to }) {
     }
   }
   draw.finish();
+
+  // The probe's orange sight stays on the suspension cable as it climbs.
+  let drone;
+  return {
+    quality(level) {
+      if (level >= 3 && !drone) {
+        drone = new T.Group();
+        drone.name = "Cable inspection";
+        drone.rotation.y = -angle;
+        const body = batch(drone);
+        body.box(0, -0.45, 0, 3.8, 0.9, 1.7, 0, steel);
+        body.box(0, -0.86, -0.42, 1, 0.42, 0.9, 0, [0xeb7827, 0xffca87]);
+        for (const end of [-1, 1]) {
+          body.line([end * 1.4, 0, -2], [end * 1.4, 0, 2], 0xa1e8f4);
+          for (const side of [-1, 1]) {
+            body.path(
+              Array.from({ length: 17 }, (_, i) => {
+                const a = (Math.PI * i) / 8;
+                return [end * 1.4 + Math.cos(a) * 0.87, 0, side * 2 + Math.sin(a) * 0.87];
+              }),
+              side === 1 ? 0x9df4ff : 0xffa455,
+            );
+          }
+        }
+        body.line([0, -0.85, -0.42], [0, -4, -8], 0xff9343);
+        body.finish();
+        group.add(drone);
+      }
+      if (drone) drone.visible = level >= 3;
+    },
+    tick(seconds) {
+      if (!drone?.visible) return;
+      const s = 0.5 + 0.46 * Math.sin(seconds * 0.046);
+      const t = pylons[0] + (pylons[1] - pylons[0]) * s;
+      drone.position.set(...point(t, 25, sagHeight(s, span[2], span[3], span[4]) + 4));
+    },
+  };
 }

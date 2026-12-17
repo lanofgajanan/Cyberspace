@@ -1,3 +1,4 @@
+import { cityLight } from "../js/megacity-light.js";
 import * as T from "../map/vendor/three.js";
 import { HALF, fracture, surface } from "../js/cities/megacity-terrain.js";
 import { cutUniforms, boreShader } from "./megacity-freight-track.js";
@@ -51,6 +52,7 @@ export function geography(scene) {
   const mat = new T.ShaderMaterial({
     uniforms: {
       ...cutUniforms,
+      cityLight,
       district: { value: false },
       section: { value: false },
       contours: { value: true },
@@ -66,6 +68,7 @@ export function geography(scene) {
     varying vec3 p,n;
     varying float bank;
     uniform bool contours,slope,section,district;
+    uniform float cityLight;
     ${boreShader}
     float line(float value,float size){
       float d=abs(fract(value+.5)-.5), w=max(.0001,fwidth(value));
@@ -103,6 +106,8 @@ export function geography(scene) {
       }
       col+=vec3(.22,.81,.92)*(1.-smoothstep(0.,max(2.,fwidth(bank)*1.35),abs(bank)));
       if(district && bank<0.) col*=.43;
+      float weight=1.-smoothstep(9000.,9650.,p.x)*(1.-smoothstep(4050.,4700.,abs(p.z)));
+      if(bank>=0.) col*=1.+weight*cityLight*(cityLight>0.?1.1:.64);
       col*=1.-.72*erosion;
       float haze=smoothstep(20000.,96000.,distance(cameraPosition,p));
       gl_FragColor=vec4(mix(col,vec3(.001,.004,.007),haze*.62),1.);
@@ -148,7 +153,9 @@ export function geography(scene) {
     );
   const cloud = new T.BufferGeometry();
   cloud.setAttribute("position", new T.Float32BufferAttribute(dots, 3));
-  scene.add(new T.Points(cloud, new T.PointsMaterial({ color: 0x559693, size: 1.1, sizeAttenuation: false })));
+  scene.add(
+    new T.Points(cloud, new T.PointsMaterial({ color: 0x559693, size: 1.1, sizeAttenuation: false })),
+  );
   return mat;
 }
 export function line(group, pts, color) {

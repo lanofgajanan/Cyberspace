@@ -9,7 +9,7 @@ import { growthViews } from "../js/cities/megacity-views.js";
 const dark = [0x0c171a, 0x36505c];
 function vehicle(sign = 0) {
   const group = new T.Group(),
-    draw = batch(group);
+    draw = batch(group, true);
   draw.box(0, 0.83, 0, 15.74, 0.57, 3.42, 0, steel);
   draw.box(0, 0.68, 0, 16.2, 0.31, 1.2, 0, dark);
   for (const x of [-5.4, 5.4]) {
@@ -42,7 +42,7 @@ function vehicle(sign = 0) {
 
 function cargo(prefab) {
   const group = new T.Group(),
-    draw = batch(group);
+    draw = batch(group, true);
   if (prefab) {
     for (const sign of [-1, 1]) {
       for (const y of [1.45, 4.16]) draw.box(0, y, sign * 1.4, 14.5, 0.4, 0.35, 0, gold);

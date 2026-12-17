@@ -37,6 +37,13 @@ export const detailViews = {
   ],
 };
 export const growthViews = {
+  offices: [
+    [164, 972, 779],
+    [0, 714, -310],
+    "07   /   CORPORATE DISTRICT",
+    "Office hours",
+    "Compare Day and Night under City lighting. Office floors go dark between 17:00 and 22:00.",
+  ],
   ...detailViews,
   landing: [
     [4800, 750, 4000],
@@ -88,26 +95,33 @@ export const growthViews = {
     "Look along the service roads toward the extraction yard. The buildings get lower as the freight line enters the valley.",
   ],
 };
+// Look across Second Street on narrow screens so the sign and shop fit.
+export const portraitLanterns = [
+  [-3964, 193, -626],
+  [-3954, 193, -612],
+];
+function orbit([eye, [x, y, z]], fitWidth) {
+  const dx = eye[0] - x,
+    dy = eye[1] - y,
+    dz = eye[2] - z;
+  const radius = Math.hypot(dx, dy, dz);
+  return {
+    target: { x, y, z },
+    radius,
+    azimuth: Math.atan2(dx, dz),
+    polar: Math.acos(dy / radius),
+    fitWidth,
+  };
+}
 export function growthPresets() {
-  return Object.fromEntries(
+  const presets = {};
+  for (const view of Object.values(growthViews)) {
     // The overlook reuses the original Second street camera for comparison.
-    Object.values(growthViews)
-      .filter((v) => v !== detailViews.balconies)
-      .map(([eye, [x, y, z], , name]) => {
-        const dx = eye[0] - x,
-          dy = eye[1] - y,
-          dz = eye[2] - z;
-        const radius = Math.hypot(dx, dy, dz);
-        return [
-          name,
-          {
-            target: { x, y, z },
-            radius,
-            azimuth: Math.atan2(dx, dz),
-            polar: Math.acos(dy / radius),
-            fitWidth: name === "Across the basin" ? 1.46 : 0.94,
-          },
-        ];
-      }),
-  );
+    if (view === detailViews.balconies) continue;
+    const name = view[3];
+    const preset = orbit(view, view === growthViews.basin ? 1.46 : 0.94);
+    if (view === detailViews.lanterns) preset.portrait = orbit(portraitLanterns, 0.94);
+    presets[name] = preset;
+  }
+  return presets;
 }

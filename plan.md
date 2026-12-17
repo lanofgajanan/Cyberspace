@@ -1,5 +1,56 @@
 # Megacity v2 · Build the city around the hill
 
+[Current decisions and backlog](docs/approved-ideas.md) · [Original 79 ideas by effort and dependency](docs/megacity-ideas.md)
+
+## Phase 8 · Workshop delivery and district schedules approved
+
+[Follow Carrier 08 in the City tab](index.html?city=megacity&view=Workshop+run) · [Play or scrub the offline delivery](docs/Megacity-Streets.html#delivery) · [Office hours](index.html?city=megacity&view=Office+hours) · [Second Street](index.html?city=megacity&view=Lantern+walk)
+
+The [delivery route](js/cities/megacity-delivery.js) connects two loading aprons using the generated Workshop Quarter feeder streets. The route covers 672 metres each way through five junctions with two signal stops. It peaks at an 8.22% grade. A two-ended [carrier](docs/megacity-delivery.js) brakes before turns, takes an eight-second handoff at each dock and returns empty. A full trip takes about 165 seconds. In the study, select **08 Delivery**, pause, drag the timeline or change playback speed. Loading starts at 0 seconds, the first red light appears near 16 seconds, unloading begins near 83 seconds and the return starts near 91 seconds. The City tab starts during the first transfer.
+
+Night now darkens facades, streets and terrain a little further while retaining the black background. Under **City lighting**, compare Day and Night, then select Cycle. Office occupancy rises from 06:00 to 09:00 and drops between 17:00 and 22:00. The market fills between 16:00 and 20:00 and thins between 01:00 and 05:00. Small stationary figures appear by the shop counters as demand rises. Production buildings keep their own lighting. Freight, the carrier and the Fracture stay independent of the lighting clock.
+
+**Scope** · One local delivery runs on a timetable. A larger network, cross-traffic negotiation, walking pedestrians and a transfer from a freight wagon remain future work. The next proposed review would follow one crate from a train to a feeder vehicle. Keep the industrial system visual and avoid a resource economy.
+
+## Phase 7C · Day and night in review
+
+Open [Lantern walk](index.html?city=megacity&view=Lantern+walk) and use **Graphics → City lighting**. Cycle maps 12 minutes of real time to one city day. Day holds noon, Night holds midnight and Original restores the previous brightness. A reduced-motion preference starts with Original unless you have already saved a choice. The clock runs independently of the quality preset and train playback. The 3D study shows these controls in the neighborhood views.
+
+The [lighting clock](js/megacity-light.js) drives a shared brightness value from −1 to +1. At dawn and dusk it passes through the original palette. Day brings out terrain, walls and decks. After dark, more apartment windows light up and local halos grow stronger on High and above. The sky, HUD and district colors stay the same. Lighting is computed on the geometry, including newly loaded street batches.
+
+## Phase 7B · Graphics controls in review
+
+In the top right of the City tab and [standalone preview](docs/Megacity-Streets.html#lanterns), the [graphics menu](js/graphics.js) shows the active quality and render dimensions. The browser remembers your preset when local storage is available. The Megacity effects need the neighborhood layers in the study. Other city profiles use the resolution controls.
+
+| Preset | What to look for in Megacity |
+| --- | --- |
+| Auto | Starts at Balanced. Four consecutive samples below 27 fps lower quality one step. Fourteen above 53 fps raise it up to Ultra. A failed High or Ultra attempt limits retries until the next activation. Samples are roughly half a second apart during continuous rendering. |
+| Economy | Lower resolution, smaller street generation budget and shorter range for distant neighborhood buildings. |
+| Balanced | Original colors, unlit edges and street props. |
+| High | Higher sampling and local halos on market lights and train windows. |
+| Ultra | Recessed windows, rising tower feeds, a cable inspection drone over Ferry Reach, drifting fragments and data falls inside the Fracture. |
+| Cinematic | Maximum sampling and denser data streams. Manual only. |
+
+All manual presets stay fixed. The drawing buffer respects per-preset area limits and device size limits. **LiDAR facades** is an independent experimental style with a performance warning. It draws a moving pattern of scan points on neighborhood surfaces, keeps district colors and resets on reload. No quality preset enables it.
+
+Try [Lantern walk](index.html?city=megacity&view=Lantern+walk) at Balanced and Ultra, then toggle LiDAR. At [Rift echoes](index.html?city=megacity&view=Rift+echoes), an old street briefly reappears once per minute on Ultra and Cinematic. Reduced motion holds these new effects still. The interior shading and selective light halos are local approximations. Wider urban activity, furnished interiors and a citywide atmosphere remain future work. Run `node tests/megacity-graphics.mjs` for policy and layer checks. Physical GPU and phone measurements are still needed.
+
+## Phase 7A · Faster startup in review
+
+[Open Megacity](index.html?city=megacity) · [Start on Second Street](index.html?city=megacity&view=Lantern+walk) · [Open the standalone study](docs/Megacity-Streets.html#lanterns)
+
+The City tab prepares the skyline, major roads, transit, shopfronts and rooftop props before the first view. The [street queue](docs/megacity-stream.js) splits secondary lanes and their upper entrances into 127 batches. Nearby batches load first. Flying prioritizes the route ahead, while a camera jump puts the destination first. The World Inspector shows **STREETS** progress until all batches have loaded. Streets stay in memory until you switch worlds. Distant streets can fill in during the first few seconds. No new distance cutoff removes signs or props.
+
+The [layout cache](js/cities/megacity-cache.js) saves a single generated layout in IndexedDB. Two coordinate buffers occupy 11.3 MB in total plus junctions and pier records. When the seed or cache revision changes, the browser rebuilds the layout. Bump the revision after changes that affect geometry placement. If storage is unavailable or slow, generation still works. The City tab and the standalone study share the cache when served from the same origin.
+
+| Local Chrome overview at 1280 × 780 | Phase 6 | Phase 7 fresh | Phase 7 cached |
+| --- | ---: | ---: | ---: |
+| Synchronous generation and scene setup | 3.34 s | 2.16 s | 1.27 s |
+| Loading panel dismissed, sampled at the next frame | 4.03 s | 2.93 s | 2.27 s |
+| Following animation frame | 5.14 s | 4.00 s | 3.40 s |
+
+These are individual headless Chrome observations. They measure startup, excluding completion of the background queue. GPU frame rate and physical phone performance still need separate measurements. These measurements predate the Phase 7B quality controls.
+
 ## Phase 6 · Street detail approved
 
 [Open Lantern walk in the City tab](index.html?city=megacity&view=Lantern+walk) · [Compare the street](docs/Megacity-Streets.html#lanterns) · [Watch the freight transfer](docs/Megacity-Streets.html#transfer)
@@ -18,7 +69,7 @@ The [market models](docs/megacity-market.js) dress 68 existing shop bays and 9 r
 
 Five cranes at Extraction and five at Foundry transfer freight to or from wagons 3, 15, 27, 39 and 51. Other wagons change loads on the existing schedule. Assembly keeps its earlier animation. Run `node tests/megacity-details.mjs` to check camera positions, layer visibility and cargo transfers across seeks and timetable loops.
 
-**Deferred** · Performance tuning, distance-based detail and physical phone profiling will follow the city build.
+**Deferred** · Test physical phones before considering further reductions in detail.
 
 ## Phase 5 · Growth approved
 
@@ -271,13 +322,19 @@ Use one 3D centerline for the guideway, vehicle positions and camera targets. Sa
 | 4 · Movement · Approved | One operating monorail corridor through the pilot, then the freight and expressway connections | Train tracking works through internal bends, grades, portals and junctions. |
 | 5 · Growth · Approved | Extend the successful street and parcel rules to the remaining districts | No mirrored district copies. Housing thins toward the edge and clusters around stations. The stacked area check passes. |
 | 6 · Detail · Approved | Shop bays, roof services, industrial transfers and neighborhood silhouettes | Review the street and rooftop comparisons, then watch a transfer at wagon 27. |
-| Later · Performance | Distance-based detail and device profiling | Compare the same flythrough in normal and reduced detail, then verify the phone view and switching worlds. |
+| 7 · Startup · In review | Prioritize nearby streets, prepare the route ahead and cache neighborhood layouts | Check direct street links, repeat visits, blocked storage and world changes during loading. |
+| 8 · Traffic · Approved | Connect two workshop docks on the feeder street graph | Follow a delivery through working junctions on a verified route. |
 
 **Pilot coordinates** · The pilot spans 108 × 108 drawing units at 30 units per kilometer. The river crosses the world origin beneath the garden. East is +X and south is +Z. Keep the three approaches, old diagonal street and five openings clear when placing the first station portal.
 
 **Pilot and transit review** · Show a map with buildings hidden, a low flight up the market route, and a train-follow clip. Change the layout here before repeating it across 900 km².
 
 ## Implementation checks
+
+- [x] Run `node tests/megacity-delivery.mjs` for cached topology, signal holds, gradients, street and building clearance, handoffs and playback continuity.
+- [x] Run `node tests/megacity-graphics.mjs` for day and night, the two shift schedules, fixed industrial lighting, and graphics profiles.
+
+- [x] Run `node tests/megacity-stream.mjs` to compare fresh and cached layouts, verify street priorities and check that progressive and immediate geometry agree.
 
 - [x] Run `node tests/megacity-details.mjs` for close-up cameras, the detail switch and ten crane handoffs.
 

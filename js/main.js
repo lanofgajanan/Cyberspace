@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { graphicsMenu } from "./graphics.js";
+import { prepareGrowth } from "./cities/megacity-cache.js";
 import { resetSeed } from "./rng.js";
 import { getCity, getDefaultCity } from "./cities/registry.js";
 import { generateGlitchCubes } from "./glitch-cubes.js";
@@ -36,7 +38,7 @@ const lifecycle = createLifecycle(({ mode, onProgress }) => {
   let cityData;
   const generationStartedAt = performance.now();
   try {
-    cityData = city.generate();
+    cityData = city.id === "megacity" ? city.generate(true) : city.generate();
   } catch (error) {
     throw Object.assign(new Error(`The city generator '${city.name}' failed while creating geometry.`), { code: "E_GENERATION_FAILED", cause: error });
   }
@@ -69,6 +71,14 @@ const lifecycle = createLifecycle(({ mode, onProgress }) => {
     city,
   };
 });
+
+const worldStatus = document.getElementById("world-card-status");
+function updateStreamStatus(active) {
+  const stream = active?.sceneObjects.stream;
+  const pending = stream?.pending ?? 0;
+  const status = pending ? "STREETS " + Math.floor(100 * (stream.total - pending) / stream.total) + "%" : "READY";
+  if (worldStatus && worldStatus.textContent !== status) worldStatus.textContent = status;
+}
 
 const loading = document.getElementById("loading");
 const loadingProgress = document.getElementById("loading-progress");
@@ -125,8 +135,10 @@ async function selectMode(mode) {
   if (request !== loadRequest) return;
   try {
     setLoadingProgress(20, city.loadingMessage || "Generating city geometry");
-    if (city.id === "megacity" && !buildMegacityScene)
-      ({ buildMegacityScene } = await import("./megacity-scene.js"));
+    if (city.id === "megacity") {
+      const [module] = await Promise.all([import("./megacity-scene.js"), prepareGrowth(city.seedNumber)]);
+      buildMegacityScene = module.buildMegacityScene;
+    }
     await nextFrame();
     if (request !== loadRequest) return;
     setLoadingProgress(35, "Generating city geometry");
@@ -138,7 +150,7 @@ async function selectMode(mode) {
     replay.stop();
     cameraControls.configureWorld(city.camera, active.cityData.CITY_RADIUS);
     ui.syncNavModeUI();
-    resetQuality();
+    graphics.activate(city.id === "megacity");
     setLoadingProgress(78, "Building render geometry");
     cameraControls.clearReplayPose();
     if (ui && ui.syncSceneSettings && active.sceneObjects) {
@@ -162,7 +174,8 @@ async function selectMode(mode) {
     const diagEl = document.getElementById("diagnostics");
     if (diagEl) {
       const seedStr = city.seed === "AUTHORED" ? "authored axial" : `seed ${active.cityData.seed || city.seed}`;
-      diagEl.textContent = `status: ready · ${seedStr} · ${Math.round(active.generationMs)}ms`;
+      const source = active.sceneObjects.stream ? (active.cityData.corridor.cached ? " · cached layout" : " · new layout") : "";
+      diagEl.textContent = `status: ready · ${seedStr} · ${Math.round(active.generationMs)}ms` + source;
     }
 
     // Update World Card counts
@@ -171,6 +184,7 @@ async function selectMode(mode) {
       chunksEl.textContent = city.chunks || "01 / 01";
     }
 
+    updateStreamStatus(active);
     setLoadingProgress(100, "City ready");
     if (window.cyberspaceLoading) window.cyberspaceLoading.ready();
   } catch (error) {
@@ -197,6 +211,7 @@ function updateViewportSize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
+  graphics.resize();
 }
 
 if (window.ResizeObserver && viewportContainer) {
@@ -214,25 +229,13 @@ let last = performance.now();
 let statsLastAt = last;
 let statsFrameCount = 0;
 
-// Require sustained slow frames and a longer recovery to avoid oscillation.
-// Quality changes never change simulation paths or the other world profiles.
-let economy = false, slow = 0, fast = 0;
-function resetQuality() {
-  if (economy) renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  economy = false;
-  slow = fast = 0;
-}
-function adaptQuality(objects, fps) {
-  if (!objects?.setEconomy || document.hidden) return;
-  slow = fps < 27 ? slow + 1 : 0;
-  fast = fps > 50 ? fast + 1 : 0;
-  if ((!economy && slow >= 4) || (economy && fast >= 14)) {
-    economy = !economy;
-    objects.setEconomy(economy);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, economy ? 1 : 2));
-    fast = slow = 0;
-  }
-}
+const graphics = graphicsMenu(document.querySelector(".topbar__actions"), renderer, {
+  onChange(level, lidar) {
+    const objects = lifecycle.active?.sceneObjects;
+    objects?.setEconomy?.(level === 0);
+    objects?.quality?.(level, lidar);
+  },
+});
 
 function animate(now) {
   requestAnimationFrame(animate);
@@ -252,13 +255,15 @@ function animate(now) {
     }
   }
 
+  graphics.updateLight();
   renderer.render(scene, camera);
   statsFrameCount += 1;
 
   if (now - statsLastAt >= 500) {
     const active = lifecycle.active;
     const fps = (statsFrameCount * 1000) / (now - statsLastAt);
-    adaptQuality(active?.sceneObjects, fps);
+    if (active && loading?.hidden) graphics.sample(fps);
+    if (active?.sceneObjects.stream) updateStreamStatus(active);
     const segments = active && active.cityData && active.cityData.roadList ? active.cityData.roadList.length : 0;
     const generation = active ? `${Math.round(active.generationMs)}` : "--";
 
