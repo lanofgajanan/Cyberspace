@@ -1,6 +1,7 @@
 // Megacity v2. Horizontal coordinates are meters east / south of the garden.
 // Elevations use the river as zero. This module also runs without WebGL.
 export const HALF = 15000;
+export const pit = {x:-9580,z:8830,radius:132};
 export const fromPlan = (x, z) => [((x - 424) * 100) / 3, ((z - 418) * 100) / 3];
 
 export const sites = {
@@ -105,6 +106,7 @@ const key = (x, z) => Math.floor(x / 1000) + 64 * Math.floor(z / 1000);
 export const rivers = [];
 function river(curves, width) {
   const path = [];
+  let distance = 0;
   for (const curve of curves) {
     const pts = curve.map(([x, z]) => fromPlan(x, z));
     for (let i = path.length ? 1 : 0; i <= 32; i++) {
@@ -118,7 +120,9 @@ function river(curves, width) {
         const [a, b] = path.at(-1),
           dx = x - a,
           dz = z - b;
-        const line = { a, b, dx, dz, inv: 1 / (dx * dx + dz * dz), width };
+        const length = Math.hypot(dx, dz);
+        const line = { a, b, dx, dz, inv: 1 / (dx * dx + dz * dz), width, distance, length };
+        distance += length;
         for (
           let m = Math.floor((Math.min(x, a) - 2600) / 1000);
           m <= Math.floor((Math.max(x, a) + 2600) / 1000);
@@ -157,7 +161,7 @@ export function gardenValley(x, z) {
 }
 
 // Signed distance to the shoreline. Negative values are water.
-function banks(x, z) {
+function banks(x, z, flow) {
   let nearest = 2200;
   const segments = bins.get(key(x, z));
   if (segments) {
@@ -168,11 +172,27 @@ function banks(x, z) {
       const t = Math.max(0, Math.min(1, (u * s.dx + v * s.dz) * s.inv));
       const dx = u - t * s.dx,
         dz = v - t * s.dz;
-      nearest = Math.min(nearest, Math.sqrt(dx * dx + dz * dz) - s.width * scale);
+      const bank = Math.sqrt(dx * dx + dz * dz) - s.width * scale;
+      if (bank < nearest) {
+        nearest = bank;
+        if (flow) {
+          flow[0] = s.distance + t * s.length;
+          flow[1] = (v * s.dx - u * s.dz) / s.length;
+        }
+      }
     }
   }
   return nearest;
 }
+// Sample once per wet terrain vertex. The shader advects marks in metres
+// along each bend, including the narrow north-to-south garden channel.
+export function flowCoordinates(x, z) {
+  const flow = [0, 0];
+  const offset = x - channel(z);
+  if (Math.max(Math.abs(offset) - 26, z - 2570, -z - 2740) < banks(x, z, flow)) return [z, -offset];
+  return flow;
+}
+
 // Bars sit along the outside of broad bends and leave the centerline open.
 const bars = [
   [0, 49, 205, 102, 435],

@@ -89,7 +89,7 @@ export function rideController(scene, network, render, freight = false) {
   const delivery = corridor && buildDelivery(corridor.growth.lanes);
   const data = freight ? buildFreight(network) : buildLine(network, corridor, true);
   if (highway) {
-    data.streetsGroup.add(highway.root, delivery.root);
+    data.streetsGroup.add(highway.root, delivery.root, data.activity.root);
     data.train.add(highway.traffic);
   }
   let driving = false,
@@ -284,6 +284,13 @@ export function rideController(scene, network, render, freight = false) {
       }
       return;
     }
+    if (id === "cargo") {
+      setRunning(false);
+      active = null;
+      marker.visible = overview.visible = false;
+      $("#stationLabels").hidden = true;
+      return;
+    }
     const wasDelivering = delivering;
     delivering = id === "delivery";
     const wasDriving = driving;
@@ -361,6 +368,8 @@ export function rideController(scene, network, render, freight = false) {
     return Math.max(margin + 2, Math.min(x, w - margin - 2));
   }
   return {
+    data,
+    delivery,
     select,
     track,
     town,

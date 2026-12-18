@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import { buildWorks, siteTime } from "../docs/megacity-rebuild.js";
+import { megacityCity } from "../js/cities/megacity.js";
+const works = buildWorks(megacityCity.generate().corridor.growth.lanes, 0);
+const { root, journey, step, floors, shard, sparks } = works;
+const count = () => floors.filter((o) => o.visible).length;
+for (let i = 0; i <= 3600; i++) {
+  assert.equal(siteTime(i), siteTime(i + 3600));
+  if (i % 3600) assert.ok(siteTime(i) >= siteTime(i - 1));
+}
+assert.equal(siteTime(3569), 73);
+for (const [i, [start]] of journey.chapters.entries()) assert.equal(journey.set(start).chapter, i);
+const snapshot = (t) => {
+  const { status } = journey.set(t);
+  root.updateMatrixWorld();
+  const poses = [];
+  root.traverseVisible((o) => {
+    assert.ok(o.matrixWorld.elements.every(Number.isFinite));
+    poses.push([...o.matrixWorld.elements]);
+  });
+  assert.ok(sparks.geometry.attributes.position.array.every(Number.isFinite));
+  return [status, poses, journey.follow(t)];
+};
+const mid = snapshot(75);
+journey.set(0);
+assert.equal(count(), 0);
+journey.set(24);
+assert.ok(count() >= 9);
+journey.set(56);
+assert.equal(count(), 24);
+journey.set(72);
+assert.ok(shard.visible);
+journey.set(83);
+assert.equal(count(), 0);
+assert.ok(sparks.visible);
+step(1800);
+assert.equal(count(), 0);
+assert.deepEqual(snapshot(75), mid);
+journey.release();
+assert.equal(count(), 24);
+step(3569);
+assert.ok(shard.visible && sparks.visible);
+step(3600);
+assert.equal(count(), 0);
+step(0);
+assert.equal(count(), 24);
+step(20, { x: 13000, z: 13000 });
+assert.equal(root.visible, false);
+journey.set(6);
+assert.equal(root.visible, true);
+console.log("Hourly cycle, reverse seeking, recovery, ambient and reduced motion passed.");

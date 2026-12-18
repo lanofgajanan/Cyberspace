@@ -300,5 +300,5 @@ export function buildIndustry(line, clock, raw, beams) {
     }
     geo.attributes.position.needsUpdate = true;
   }
-  return { group, update };
+  return { group, update, hoists };
 }

@@ -10,9 +10,9 @@ import { growthPresets } from "./megacity-views.js";
 
 const SEED = 4029;
 
-export function generateCorridor(network, useCache = false) {
+export function generateCorridor(network, useCache = false, layout) {
   const line = monorail();
-  const cached = useCache && takeGrowth();
+  const cached = layout?.growth ?? (useCache && takeGrowth());
   const growth = cached || growNeighborhoods(network, line, SEED);
   // Piers were placed before the feeder streets grew around them.
   const baseLanes = cached ? growth.lanes.filter((l) => !l.extension) : growth.lanes;
@@ -23,12 +23,12 @@ export function generateCorridor(network, useCache = false) {
     extendDistricts(network, growth, line, freight, highway, SEED);
     if (useCache) saveGrowth(growth, SEED);
   }
-  return { line, growth, highway, freight, cached: !!cached };
+  return { line, growth, highway, freight, cached: layout?.cached ?? !!cached };
 }
 
-function generate(useCache = false) {
-  const network = generateStreets();
-  const corridor = generateCorridor(network, useCache);
+function generate(useCache = false, layout) {
+  const network = layout?.network ?? generateStreets();
+  const corridor = generateCorridor(network, useCache, layout);
   const { buildings, lanes } = corridor.growth;
   const buildingBoxes = buildings.map(({ x, z, w, d, y, h, foot, angle }) => ({
     x,
@@ -126,6 +126,7 @@ export const megacityCity = {
       overview: view(0, 380, 0, 2780, 0.29, 1.04, 0.94),
       street: view(-1010, 155, 1110, 306, -1.22, 1.05),
       isometric: view(-900, 150, 0, 6900, -0.75, 0.8),
+      "Follow C27": { ...view(-8741,100,7986,11,.15,1.18), follow:"cargo" },
       "Workshop run": { ...view(1689.44,67.73,3764.37,14,0,1.07), follow:"delivery" },
       ...growthPresets(),
       "Low Quay": view(-3680, 226, 1410, 710, 0.34, 0.71, 0.88),
@@ -143,7 +144,7 @@ export const megacityCity = {
       Fracture: view(11775, 302, 3400, 524, 0.39, 1.18),
       "Rift echoes": view(11565, -70, 3400, 330, 1.2, 1.29),
       Foundry: view(12015, 184, 9580, 850, -2.05, 1.26),
-      Orbital: view(-1200, 4680, -2472, 1060, 0.46, 1.05),
+      Orbital: view(-1200, 4680, -2472, 1060, 3.88, 0.78),
       "Full map": view(0, 0, 0, 32400, 0, 0.09, 1),
     },
   },

@@ -1,3 +1,12 @@
+import { buildCourier } from "./megacity-courier.js";
+import { buildWalkers } from "./megacity-walkers.js";
+import { buildCoaches } from "./megacity-coach.js";
+import { buildAtrium } from "./megacity-atrium.js";
+import { buildWorks } from "./megacity-rebuild.js";
+import { buildBoundary } from "./megacity-boundary.js";
+import { buildFracture } from "./megacity-fracture.js";
+import { buildActivity } from "./megacity-activity.js";
+import { ambientTime } from "../js/megacity-light.js";
 import * as T from "../map/vendor/three.js";
 import { monorail, timetable, carCount, carPitch } from "../js/cities/megacity-monorail.js";
 import { growNeighborhoods } from "../js/cities/megacity-growth.js";
@@ -255,6 +264,26 @@ export function buildLine(network, corridor, progressive = false) {
   const train = new T.Group();
   const lightSettings = [];
   const effects = districtEffects(streetsGroup);
+  const activity = buildActivity(growth);
+  const depths = buildFracture();
+  const boundary = buildBoundary();
+  const walkers = buildWalkers(growth.lanes);
+  const courier = buildCourier(growth);
+  if (courier) activity.root.add(courier.root);
+  const coaches = buildCoaches(network);
+  const atrium = buildAtrium();
+  // The isolated rail study omits the workshop feeder streets.
+  const works = corridor && buildWorks(growth.lanes);
+  activity.root.add(depths.root, boundary.root, atrium.root, coaches.root, walkers.root);
+  if (works) activity.root.add(works.root);
+  const journeys = {
+    shaft: depths.journey,
+    ...(works && { rebuild: works.journey }),
+    atrium: atrium.journey,
+    coach: coaches.journey,
+    ...(courier && { courier: courier.journey }),
+  };
+  let detailLevel = 1;
   const cars = Array.from({ length: carCount }, (_, i) =>
     carriage(i === 0 ? -1 : i === carCount - 1 ? 1 : 0, lightSettings),
   );
@@ -278,11 +307,22 @@ export function buildLine(network, corridor, progressive = false) {
     return state;
   }
   function quality(level, lidar) {
+    detailLevel = level;
     marketQuality(level, lidar);
     for (const set of lightSettings) set(level);
     effects.setLevel(level);
   }
-  function visuals(seconds) {
+  function visuals(seconds, eye, tracingCargo = false) {
+    ambientTime.value = seconds;
+    activity.step(seconds, eye, detailLevel);
+    depths.step(seconds);
+    atrium.step(seconds, eye);
+    coaches.step(seconds, eye);
+    walkers.step(seconds, eye);
+    courier?.step(seconds, eye);
+    boundary.step(seconds, eye);
+    if (works && tracingCargo) works.root.visible = false;
+    else works?.step(seconds, eye);
     tick(seconds);
     effects.update(seconds);
   }
@@ -299,5 +339,10 @@ export function buildLine(network, corridor, progressive = false) {
     stream,
     quality,
     visuals,
+    activity,
+    depths,
+    boundary,
+    journeys,
+    works,
   };
 }

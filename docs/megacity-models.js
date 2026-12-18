@@ -122,7 +122,8 @@ export function corporateTowers(deck) {
     const [x, z] = [520 * Math.cos(a), 520 * Math.sin(a)],
       h = [920, 702, 778][i];
     roofs.push({ x, z, height: h + [90, 108, 46][i] });
-    deck.box(x, street, z, 196, 30, 254, a, office, 2);
+    if (i === 0 && deck.line) northEntrance(deck, office);
+    else deck.box(x, street, z, 196, 30, 254, a, office, 2);
     deck.box(x, street + 30, z, 143, h - 30, 180, a, tower, Math.floor(h / 21));
     if (i === 0) {
       for (const s of [-1, 1]) deck.box(x + s * 53, street + h, z, 120, 90, 65, a, tower, 6);
@@ -135,4 +136,49 @@ export function corporateTowers(deck) {
     }
   }
   return roofs;
+}
+
+// The north face has a recessed entrance and a notch through the terrace.
+// Keep the lift shaft outside the office skin, facing the garden.
+function northEntrance(g, office) {
+  const stone = [0x0a1d27, 0x316577],
+    brass = [0xae5825, 0xffc076],
+    light = [0x33969d, 0xb6fff7];
+  g.box(0, 230, -533, 254, 30, 170, 0, office, 2);
+  for (const sign of [-1, 1]) {
+    g.box(sign * 76, 230, -435, 102, 30, 26, 0, office, 2);
+    g.box(sign * 16, 257, -435, 18, 3, 26, 0, stone);
+    g.box(sign * 16, 256.6, -422, 18, 0.45, 1, 0, light);
+    g.box(sign * 6.8, 230, -442, 1, 922, 1, 0, brass);
+    g.box(sign * 6.8, 230, -430, 0.5, 920, 0.5, 0, light);
+    for (let floor = 1; floor < 92; floor++) {
+      g.box(sign * 6.8, 230 + 10 * floor, -436, 0.64, 0.27, 12, 0, floor % 10 ? stone : brass);
+    }
+    for (let i = 0; i < 6; i++) {
+      const x = (9 + i * 2.75) * sign;
+      g.box(x, 230, -444, 1.15, 27, 1.2, 0, brass);
+      g.box(x, 256.4, -433, 0.4, 0.5, 22, 0, light);
+      g.box(x, 230.05, -430, 0.06, 0.08, 29, 0, stone);
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = sign * (10 + i * 4.2);
+      g.box(x, 230, -429, 3.8, 1.32, 2.2, 0, stone);
+      g.box(x, 231.32, -429, 3.9, 0.09, 2.3, 0, light);
+      g.box(x, 231.44, -428.7, 1.7, 0.88, 0.14, 0, brass);
+      g.box(x, 232.14, -428.59, 1.15, 0.07, 0.09, 0, light);
+      g.box(sign * 17, 230, -420 + i * 6, 9, 0.64, 2, 0, office);
+    }
+    for (let k = 0; k < 8; k++) {
+      const z = -425 + k * 4;
+      g.box(sign * 5.2, 230.07, z, 0.21, 0.08, 2.9, 0, k % 3 ? light : brass);
+    }
+    g.box(sign * 5, 1150, -420, 1, 1.6, 19, 0, stone);
+    g.box(sign * 5, 1151.6, -420, 1, 0.16, 19, 0, light);
+    for (let y = 0; y < 5; y++) g.box(sign * 10, 1150 + y * 3, -436, 5, 0.28, 12, 0, brass);
+  }
+  g.box(0, 1148, -420, 13, 2, 20, 0, office);
+  g.box(0, 1150, -410, 12, 1.25, 0.3, 0, stone);
+  g.box(0, 1151.25, -410, 12, 0.09, 0.3, 0, brass);
+  g.box(0, 1161, -436, 16, 1, 14, 0, office);
+  for (let x = -4; x <= 4; x += 2) g.line([x, 230.11, -429], [x, 230.11, -403], 0x6bbcc4);
 }

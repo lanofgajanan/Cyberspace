@@ -1,4 +1,4 @@
-import { marketVisitors } from "./megacity-shifts.js";
+import { marketVisitors, rooftopSignals } from "./megacity-shifts.js";
 import { cityLight } from "../js/megacity-light.js";
 import * as T from "../map/vendor/three.js";
 import { shopDetail, servicePipes, roofMarket, roofServices } from "./megacity-market.js";
@@ -164,6 +164,8 @@ export function neighborhoods({ buildings, lanes, crossing }, progressive = fals
       roofServices(roofs, b);
   }
   roofs.finish();
+  const signals = rooftopSignals(buildings);
+  streetsGroup.add(signals);
   const geometry = new T.BoxGeometry(),
     chunks = new Map();
   const uniforms = { cityLight, scan: { value: false }, interior: { value: false }, clock: { value: 0 } };
@@ -172,10 +174,11 @@ export function neighborhoods({ buildings, lanes, crossing }, progressive = fals
     vertexShader: `
      attribute float scheduled;
      varying vec3 local,size,n,ink,viewRay;
-     varying float dist,clockWeight;
+     varying float dist,clockWeight,block;
      void main(){
        vec4 p=instanceMatrix*vec4(position,1.);
        clockWeight=scheduled;
+       block=fract(dot(instanceMatrix[3].xz,vec2(.073,.117)));
        local=position;
        size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
        n=normal;
@@ -188,7 +191,7 @@ export function neighborhoods({ buildings, lanes, crossing }, progressive = fals
      uniform bool scan,interior;
      uniform float clock,cityLight;
      varying vec3 local,size,n,ink,viewRay;
-     varying float dist,clockWeight;
+     varying float dist,clockWeight,block;
      void main(){
        vec2 uv=(abs(n.x)>.5?local.zy:abs(n.y)>.5?local.xz:local.xy)+.5;
        vec2 pixels=max(fwidth(uv),vec2(.00001));
@@ -200,7 +203,7 @@ export function neighborhoods({ buildings, lanes, crossing }, progressive = fals
        vec2 m=uv*(abs(n.x)>.5?size.zy:abs(n.y)>.5?size.xz:size.xy);
        if(abs(n.y)<.5){
          vec2 bay=m/vec2(3.6,4.2);
-         float room=fract(sin(dot(floor(bay),vec2(15.7,31.2)))*335.19);
+         float room=fract(sin(dot(floor(bay),vec2(15.7,31.2))+block*53.)*335.19);
          vec2 f=fract(bay);
          float strip=step(.12,f.x)*step(f.x,.85)*step(.32,f.y)*step(f.y,.74);
          float fade=1.-smoothstep(.08,.62,fwidth(bay.y));
@@ -209,6 +212,12 @@ export function neighborhoods({ buildings, lanes, crossing }, progressive = fals
          float lit=step(.67,room);
          float evening=smoothstep(.55+.29*lightLevel,.64+.29*lightLevel,room);
          float occupied=mix(lit,evening,abs(lightLevel));
+         // A small subset of apartments change state together in pairs.
+         // Slow fades leave factories and the rift on independent power.
+         float flatID=fract(dot(floor(bay/vec2(2.,1.)),vec2(.317,.723))+block);
+         float phase=fract(clock*(.025+.029*flatID)+fract(37.*flatID));
+         float visit=smoothstep(.01,.065,phase)*(1.-smoothstep(.44,.51,phase));
+         occupied=mix(occupied,visit,clockWeight*step(.73,flatID)*(1.-.38*lightLevel));
          float intensity=(.06+.45*occupied)*(1.-.43*lightLevel);
          col+=mix(ink,vec3(1.,.58,.24),step(.82,room))*strip*fade*intensity;
          // Trace a shallow room from the window through its local bay.
@@ -223,6 +232,16 @@ export function neighborhoods({ buildings, lanes, crossing }, progressive = fals
            float divider=step(.46,back.x)*step(back.x,.50);
            float sill=step(back.y,.32)*step(.22,back.x)*step(back.x,.9);
            float shade=(t<1.?.51:1.12)*(1.-.7*max(divider,sill));
+           // Independent depth planes for the desk, monitor and passing figure.
+           vec2 desk=start+travel*.52;
+           float furniture=step(.14,desk.x)*step(desk.x,.78)*step(.24,desk.y)*step(desk.y,.31);
+           float monitor=step(.32,desk.x)*step(desk.x,.55)*step(.34,desk.y)*step(desk.y,.55);
+           vec2 actor=start+travel*.74-vec2(fract(clock*.072+flatID)*1.6-.3,.57);
+           float head=1.-smoothstep(.058,.072,length(actor*vec2(1.,.76)));
+           float body=step(abs(actor.x),.078)*step(-.55,actor.y)*step(actor.y,-.08);
+           float silhouette=max(head,body)*step(.74,t)*step(.79,flatID)*occupied;
+           float obstruction=max(furniture,monitor)*step(.52,t);
+           shade*=1.-.88*max(obstruction,silhouette);
            col*=mix(shade,1.,smoothstep(230.,390.,dist));
          }
          col*=.52+.48*uv.y;
@@ -324,9 +343,11 @@ export function neighborhoods({ buildings, lanes, crossing }, progressive = fals
   }
   function showExpansion(visible) {
     expansion.visible = visible;
+    signals.geometry.setDrawRange(0, visible ? Infinity : signals.userData.baseCount);
     for (const mesh of group.children) if (mesh.userData.expansion) mesh.visible = visible;
   }
-  function showDetails(visible) {
+  function showDetails(visible, showSignals = visible) {
+    signals.visible = showSignals;
     details.visible = services.visible = visible;
   }
   function quality(level, lidar) {

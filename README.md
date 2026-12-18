@@ -86,6 +86,12 @@ Click the **top-right quality setting** to change graphics in the City tab or th
 
 In **City lighting**, choose **Cycle** for a 12-minute day, **Day** or **Night** for a fixed look, or **Original** to return to the previous brightness. The city clock runs independently of transit and the sky stays black.
 
+In Megacity, choose [River ferry](http://localhost:8000/?city=megacity&view=River+ferry) or [Drone patrol](http://localhost:8000/?city=megacity&view=Drone+patrol) under **District views**. The [standalone river](docs/Megacity-Streets.html#ferry) and [tower patrol](docs/Megacity-Streets.html#patrol) are also available under **05 Growth**. Try **Office hours** at night to see individual rooms change. Reduced motion holds the new ambient effects still.
+
+Explore [the Fracture by lift](docs/Megacity-Streets.html#shaft), [the hourly rebuild](docs/Megacity-Streets.html#rebuild) or [the north tower](docs/Megacity-Streets.html#atrium). These guided views are also available under District views in Megacity. Use the chapter picker to jump, or drag the playhead to pause.
+
+Select [Follow C27](http://localhost:8000/?city=megacity&view=Follow+C27) or [09 Cargo in the standalone study](docs/Megacity-Streets.html#cargo) to follow a marked container from extraction to the ninth floor of a construction site. Jump to **Sky transfer** for the overhead crane or **Carrier 08** for the street handoff. Drag the timeline to pause and inspect. Run `node tests/megacity-cargo.mjs` to check the journey.
+
 Try [Workshop run](http://localhost:8000/?city=megacity&view=Workshop+run) to follow Carrier 08 from gantry to gantry. The [standalone delivery](docs/Megacity-Streets.html#delivery) has pause, speed and timeline controls. Compare [Office hours](http://localhost:8000/?city=megacity&view=Office+hours) and [Lantern walk](http://localhost:8000/?city=megacity&view=Lantern+walk) in Day and Night to see shifts change. The [decision record](docs/approved-ideas.md) collects the project scope and deferred ideas.
 
 The skyline and market details appear first. **STREETS** in the World Inspector tracks nearby and background street construction. Diagnostics reports whether the layout was generated or read from IndexedDB. Storage is optional. Run `node tests/megacity-stream.mjs` to check the cache and loading order. See [Phase 7](plan.md) for startup timings.

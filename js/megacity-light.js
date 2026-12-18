@@ -1,5 +1,7 @@
 // A shared clock keeps newly streamed blocks and both viewers in sync.
 // -1 = midnight, 0 = the authored palette, +1 = noon. The sky never uses it.
+// Real seconds, independent of fixed Day/Night presets and vehicle playback.
+export const ambientTime = { value: 0 };
 export const cityLight = { value: 0 };
 export const officeShift = { value: 0 };
 export const marketShift = { value: 0 };

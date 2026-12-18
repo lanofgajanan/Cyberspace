@@ -124,10 +124,21 @@ export function buildFreight(network, line = freightLine()) {
     camera.position.set(...point(f, 0, h, side));
     camera.lookAt(target.x, target.y + (cab ? 4 : 2.8), target.z);
   }
-  return { line, clock, move, train, rail, town: works.group, streetsGroup: new T.Group(), track };
+  return {
+    line,
+    clock,
+    move,
+    train,
+    rail,
+    hoists: works.hoists,
+    town: works.group,
+    streetsGroup: new T.Group(),
+    track,
+  };
 }
 
 export const freightViews = {
+  cargo: [[0, 0, 0], [0, 0, 0], "09   /   PRODUCTION", "Follow C27", ""],
   ...growthViews,
   transfer: [
     [-8706, 116, 7990],

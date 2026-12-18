@@ -6,15 +6,15 @@ Collected from the “Review website improvements” conversation, the original 
 
 **79 original ideas** · 49 marked approved on the board · 8 settled in full or in part by follow-up decisions · 16 saved for later · 1 still open · 5 declined.
 
-**44 phase notes** · [P01–P44](#suggestions-after-each-phase) cover the first build through the Phase 8 handoff. Some expand the original ideas, others record suggestions that still need a decision.
+**53 phase notes** · [P01–P53](#suggestions-after-each-phase) cover the first build through the Phase 12 preview. Some expand the original ideas, others record suggestions that still need a decision.
 
 The **57 entries with a go-ahead** include conditional work and one decision left to the developer. Of the nine ideas originally marked for discussion, the owner gave further direction on skyline lighting (13), street lighting and trails (14), digital depth (15), day and night (17), rendering styles (18), district crossings (22), landmarks (42), and specific city stories (55). The choice of Aegis presentation (49) remains open.
 
-**Start here** · [Phase suggestions](#suggestions-after-each-phase) · [Latest recommendation](#after-phase-8) · [District schedules](#district-schedules) · [World and architecture](#world-and-architecture) · [Transport and industry](#transport-and-industry) · [Graphics](#graphics-and-performance) · [Portfolio](#portfolio-and-projects) · [Engineering](#engineering-and-tools) · [Later](#saved-for-later) · [Open and declined](#open-and-declined)
+**Start here** · [Phase suggestions](#suggestions-after-each-phase) · [Current shipment and next ideas](#phase-9) · [District schedules](#district-schedules) · [World and architecture](#world-and-architecture) · [Transport and industry](#transport-and-industry) · [Graphics](#graphics-and-performance) · [Portfolio](#portfolio-and-projects) · [Engineering](#engineering-and-tools) · [Later](#saved-for-later) · [Open and declined](#open-and-declined)
 
 **Priority order**
 
-Build and review Megacity in Cyberspace first. Establish the districts before audio. Move portfolio content and interface work into the portfolio project later. Keep résumé and freelance access easy to find when that work starts.
+Build and review Megacity in Cyberspace first. Continue portfolio integration in the portfolio project. Keep audio for last. Keep résumé and freelance access easy to find when that work starts.
 
 ## How to read this
 
@@ -40,7 +40,7 @@ These entries come from the phase handoffs, progress updates, and the replies th
 
 **Approved** means the owner selected the idea or directed the work. **Reviewed** means the detail appeared in a phase the owner accepted or moved on from. **In review** records a detail shown or described during development. **Proposed** preserves a suggestion without assuming a separate yes. **Conditional** records a limit the owner placed on it.
 
-[First build and prototypes](#first-build-and-district-prototypes) · [Terrain through downtown](#phases-1-to-3) · [Transport](#phase-4) · [Growth and shop details](#phases-5-and-6) · [Graphics and loading](#phase-7) · [District schedules and traffic](#phase-8) · [Future phases](#after-phase-8)
+[First build and prototypes](#first-build-and-district-prototypes) · [Terrain through downtown](#phases-1-to-3) · [Transport](#phase-4) · [Growth and shop details](#phases-5-and-6) · [Graphics and loading](#phase-7) · [District schedules and traffic](#phase-8) · [Cargo and future phases](#phase-9)
 
 ### First build and district prototypes
 
@@ -113,27 +113,36 @@ These entries come from the phase handoffs, progress updates, and the replies th
 | P38 | **Start with one workshop delivery.** Follow a truck through actual intersections. The longer proposal merges onto the expressway and reaches a destination before the network expands citywide. | Approved direction. The expressway merge is a later extension. |
 | P39 | **Use a two-ended carrier on narrow service roads.** Pick up one crate, slow before turns, stop on red, unload at the far dock, and return empty without a U-turn. Put goods lifts at the docks so cargo physically arrives and leaves. | Approved. The local route covers 672 m each way, five junctions, and two signals. |
 | P40 | **Let a visitor study the handoff.** Follow Carrier 08, pause, change speed, or scrub between loading, the first red light, unloading, and the empty return. Compare occupied office floors and the market at the same hour. | Approved |
-| P41 | **Follow the same crate from a freight wagon to a feeder vehicle.** Keep the cargo visible through the transfer. Later, let it reach a building or rooftop construction site. | Proposed next review in [the phase plan](../plan.md) |
+| P41 | **Follow the same crate from a freight wagon to a feeder vehicle.** Keep the cargo visible through the transfer. Later, let it reach a building or rooftop construction site. | Approved direction. [C27 is in review](../plan.md). |
 | P42 | **Expand beyond the first timetable.** Connect more feeder streets, let crossing traffic negotiate junctions, and let people walk between the places where they currently gather. | Proposed follow-up within the approved living-city direction |
 
-### After Phase 8
+### Phase 9
 
-**Latest Phase 9 recommendation · Proposed, awaiting a decision.** Follow the production chain before expanding to more traffic. The connection between industry and freight is already approved. The sequence below and the identification pattern were suggested at the end of Phase 8.
+**Chosen on 17 December** · Follow the same identifiable container through the production chain. [Review C27](Megacity-Streets.html#cargo) before extending the route or moving into the Fracture.
 
 | Ref | Suggestion | Decision |
 | --- | --- | --- |
-| P43 | **Follow a component from raw geometry to construction.** Watch it rise through an extraction pipe, pass through processing, load onto a freight train, transfer to Carrier 08, and reach a construction site. Let its arrival help explain where the hourly rebuilding project gets its parts. | Proposed for Phase 9 |
-| P44 | **Give each container a small illuminated identification pattern.** Carry the same mark across factory, wagon, gantry, carrier, and construction site so visitors can recognize their container throughout the journey. | Proposed at the Phase 8 handoff |
+| P43 | **Follow a component from raw geometry to construction.** Watch it rise through an extraction pipe, pass through processing, load onto a freight train, transfer to Carrier 08, and reach a construction site. Let its arrival help explain where the hourly rebuilding project gets its parts. | Approved direction. C27 reaches a ninth-floor berth. The hourly rebuild shares the receiving plot and runs on its own clock. |
+| P44 | **Give each container a small illuminated identification pattern.** Carry the same mark across factory, wagon, gantry, carrier, and construction site so visitors can recognize their container throughout the journey. | Approved for the tracked case. Twin stripes and a luminous 27 identify it. |
+| P45 | **Leave a trace in the building.** Open the case at level nine and let a crane install one brace. Its twin mint stripes stay visible on the finished facade after the empty case goes back down. | Suggested after the C27 preview. Awaiting feedback. |
+| P46 | **Link the delivery route to the Fracture.** Give an abandoned maintenance span below the inhabited ledges the same stamped 27. Leave visitors to wonder how a modern factory supplied a bridge older than the city above. | Story suggestion only. Awaiting feedback. |
 
-**Earlier roadmap from the graphics review.** The Fracture was originally suggested for Phase 9. Keep both proposals visible until the order is settled. A change in sequence leaves the earlier ideas on the list.
+### Phase 9B
 
-| Proposed phase | Focus |
-| --- | --- |
-| Phase 9 | Descend into inhabited Fracture ledges, abandoned infrastructure, and the buried city. |
-| Phase 10 | Enter selected landmarks and move between levels using real vertical connections. |
-| Phase 11 | Connect construction events, factory activity, and freight deliveries. |
-| Phase 12 | Develop the advanced visual effects and environmental stories in their specific districts. |
-| Phase 13 | Tune performance across real devices and quality levels after the major systems are present. |
+| Ref | Suggestion | Decision |
+| --- | --- | --- |
+| P47 | **Let the city move between trips.** Animate windows and rooftop signals, the currents in both rivers, ferry and cargo boat routes, and tower and roof patrols. | Requested. In review on [the river](Megacity-Streets.html#ferry) and [the tower route](Megacity-Streets.html#patrol). |
+| P48 | **Make one landing a working stop.** Let a ferry slow at the old landing, light the gangway, exchange a few passengers and continue under the newer suspension bridge. | Proposed. The boats currently run continuous circuits. |
+
+### Phases 10–12
+
+| Ref | Suggestion | Decision |
+| --- | --- | --- |
+| P49 | Explore an inhabited, abandoned and finally unknowable Fracture. | In review. [Lift 03](Megacity-Streets.html#shaft) descends 1,082 metres. The [open bore](Megacity-Streets.html#bore) and [perimeter](Megacity-Streets.html#border) share the mystery. |
+| P50 | Rebuild one tower hourly, then let a corrupted fragment strike it. | In review. [R24](Megacity-Streets.html#rebuild) uses C27’s receiving site. The clock is independent of the delivery replay and repository activity. |
+| P51 | Let people enter selected landmarks and use working lifts. | In review. [N01](Megacity-Streets.html#atrium) connects the garden lobby to the roof. The cabin clock uses local time. |
+| P52 | Give road vehicles destinations on opposite sides of the city. | [Coach X01](Megacity-Streets.html#coach) links two depots on the avenue graph. |
+| P53 | Give rooftop drones cargo and put walking pedestrians on upper streets. | [Courier D04](Megacity-Streets.html#courier) delivers a parcel. Second Street and the garden approach have moving visitors. |
 
 ## World and architecture
 
@@ -317,7 +326,7 @@ The following tables retain the original feature IDs. Unless an entry says other
 
 ## Saved for later
 
-These are retained ideas, outside the active build. **Finish districts first, then audio, then revisit the remaining later list.**
+These are retained ideas, outside the active build. **Audio comes last.** Keep hidden discoveries and the technical evolution journey on the later list.
 
 | ID | Idea | Revisit when |
 | --- | --- | --- |
@@ -355,5 +364,5 @@ These are retained ideas, outside the active build. **Finish districts first, th
 
 - Keep [the development plan](../plan.md) current. After a major phase, provide an interactive build to fly through, useful viewpoints, and before-and-after comparisons. Collect feedback and make corrections before the next stage. Keep suggesting alternatives and ask about consequential choices in small batches.
 - Keep the planning visualizer readable and commentable. The feature picker supports search, filtering, stars, notes, and exporting feedback. Keep feature numbers stable when revising decisions.
-- Development order agreed in the conversation moves from geography and street layout through the corporate district, transit, growth, details, and graphics to connected street traffic. The later roadmap proposes Fracture settlements, selected interiors, construction and industry, environmental storytelling, and final performance tuning. The [Phase 8 handoff](#after-phase-8) added a different Phase 9 proposal. The order beyond traffic remains provisional.
+- Development order agreed in the conversation moves from geography and street layout through the corporate district, transit, growth, details, and graphics to connected street traffic. The later roadmap proposes Fracture settlements, selected interiors, construction and industry, environmental storytelling, and final performance tuning. [Phase 9](#phase-9) follows C27. The order beyond that remains provisional.
 - **Source trail.** The parent conversation is “Review website improvements”. The original and revised Legacy City feature pickers establish the 79 IDs. The owner’s numbered responses, Q1–Q10 feedback, map choices, later annotations, and stage reviews determine scope. The [geography plan](../plan.md#decisions) supplies the reviewed layout details. No browser-only drafts or unsubmitted feedback are assumed.

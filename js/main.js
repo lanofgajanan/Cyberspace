@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { graphicsMenu } from "./graphics.js";
-import { prepareGrowth } from "./cities/megacity-cache.js";
+import { prepareLayout } from "./cities/megacity-prepare.js";
 import { resetSeed } from "./rng.js";
 import { getCity, getDefaultCity } from "./cities/registry.js";
 import { generateGlitchCubes } from "./glitch-cubes.js";
@@ -28,7 +28,7 @@ renderer.setSize(initialW, initialH);
 canvasWrap.appendChild(renderer.domElement);
 const cameraControls = createCameraControls(camera, renderer.domElement, { targetY: 18, radius: 520, azimuth: 0.6, polar: 1.05, panLimit: 430 });
 const replay = createCameraReplay(cameraControls, scene);
-const lifecycle = createLifecycle(({ mode, onProgress }) => {
+const lifecycle = createLifecycle(({ mode, onProgress, layout }) => {
   const city = getCity(mode);
   if (city.seedNumber) {
     resetSeed(city.seedNumber);
@@ -38,7 +38,7 @@ const lifecycle = createLifecycle(({ mode, onProgress }) => {
   let cityData;
   const generationStartedAt = performance.now();
   try {
-    cityData = city.id === "megacity" ? city.generate(true) : city.generate();
+    cityData = city.id === "megacity" ? city.generate(true, layout) : city.generate();
   } catch (error) {
     throw Object.assign(new Error(`The city generator '${city.name}' failed while creating geometry.`), { code: "E_GENERATION_FAILED", cause: error });
   }
@@ -135,14 +135,16 @@ async function selectMode(mode) {
   if (request !== loadRequest) return;
   try {
     setLoadingProgress(20, city.loadingMessage || "Generating city geometry");
+    let layout;
     if (city.id === "megacity") {
-      const [module] = await Promise.all([import("./megacity-scene.js"), prepareGrowth(city.seedNumber)]);
+      const [module, prepared] = await Promise.all([import("./megacity-scene.js"), prepareLayout(city.seedNumber)]);
+      layout = prepared;
       buildMegacityScene = module.buildMegacityScene;
     }
     await nextFrame();
     if (request !== loadRequest) return;
     setLoadingProgress(35, "Generating city geometry");
-    const active = lifecycle.init({ mode: city.id, onProgress: setLoadingProgress });
+    const active = lifecycle.init({ mode: city.id, onProgress: setLoadingProgress, layout });
     if (!active || !active.cityData) {
       throw Object.assign(new Error("Generator returned no city data."), { code: "E_GENERATION_EMPTY" });
     }

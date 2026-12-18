@@ -365,6 +365,12 @@
       body:not(.streets) .phase-two,
       body:not(.district) .phase-three,
       body:not(.riding) .phase-four,
+      body:not(.inside) .inside-views,
+      body.inside .growth-views,
+      body:not(.works) .works-views,
+      body.works .growth-views,
+      body:not(.depths) .depth-views,
+      body.depths .growth-views,
       body:not(.growth) .growth-views,
       body:not(.detail) .detail-views,
       body.detail .growth-views,
@@ -698,6 +704,18 @@
         header:has(> .graphics) .row > .phases { grid-area: 2 / 1 / 3 / -1; width: 100%; justify-content: space-between; }
         header:has(> .graphics) > .tools { grid-row: 3; justify-content: center; }
       }
+      body.manifest #info, body.manifest header > .tools { display:none }
+      @media (max-width: 760px) {
+        header .tools.phases {display:grid; grid-template-columns:repeat(5,1fr)}
+      }
+      /* One row for the phase rail even on a short landscape display. */
+      header .row {min-width:0;max-width:100%;flex:1;flex-wrap:nowrap}
+      header .tools.phases {
+        display:flex; flex:1;flex-wrap:nowrap; overflow-x:auto; max-width:100%; min-width:0;
+        scrollbar-width:thin; scrollbar-color:#345456 transparent;
+      }
+      header .tools.phases button{flex:none;white-space:nowrap}
+      @media(max-width:760px){header .row{flex-basis:100%}header .tools.phases button{min-height:34px}}
     </style>
   </head>
   <body class="streets">
@@ -725,6 +743,10 @@
           <button data-phase="landing">05 Growth</button>
           <button data-phase="lanterns">06 Detail</button>
           <button data-phase="delivery">08 Delivery</button>
+          <button data-phase="cargo">09 Cargo</button>
+          <button data-phase="ledges">10 Depths</button>
+          <button data-phase="rebuild">11 Works</button>
+          <button data-phase="atrium">12 Journeys</button>
         </div>
       </div>
       <div class="tools" aria-label="Map layers">
@@ -803,8 +825,32 @@
         <button data-view="balconies">Overlook</button>
         <button data-view="transfer">Wagon 27</button>
       </nav>
+      <nav class="phase-four inside-views" aria-label="Public transport">
+        <button data-view="atrium">North tower</button>
+        <button data-view="lobby">Lobby</button>
+        <button data-view="lookout">Lookout</button>
+        <button data-view="coach">Cross-city coach</button>
+        <button data-view="courier">Roof courier</button>
+        <button data-view="cleaning">Glass crews</button>
+      </nav>
+      <nav class="phase-four works-views" aria-label="Construction views">
+        <button data-view="rebuild">Rebuild</button>
+        <button data-view="yard">Live site</button>
+      </nav>
+      <nav class="phase-four depth-views" aria-label="Fracture views">
+        <button data-view="ledges">Ledges</button>
+        <button data-view="shaft">Fracture lift</button>
+        <button data-view="hanging">Maintenance</button>
+        <button data-view="severed">Broken bridge</button>
+        <button data-view="avenue">Old avenue</button>
+        <button data-view="abyss">Last cable</button>
+        <button data-view="bore">Open bore</button>
+        <button data-view="border">Last road</button>
+      </nav>
       <nav class="phase-four growth-views" aria-label="Neighborhood views">
         <button data-view="landing">Ferry Reach</button>
+        <button data-view="ferry">River ferry</button>
+        <button data-view="patrol">Drone patrol</button>
         <button data-view="basin">Basin</button>
         <button data-view="stepside">Upper lanes</button>
         <button data-view="catwalk">Walkway</button>
@@ -814,6 +860,7 @@
         <button data-view="offices">Office hours</button>
       </nav>
       <nav class="phase-four freight-views" aria-label="Freight views">
+        <button data-view="cargo">Follow C27</button>
         <button data-view="freight">Follow train</button>
         <button data-view="haulcab">Cab</button>
         <button data-view="shafts">Extraction</button>

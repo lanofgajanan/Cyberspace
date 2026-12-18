@@ -1,3 +1,4 @@
+import { guidedViews } from "../js/cities/megacity-views.js";
 import assert from "node:assert/strict";
 import * as T from "../map/vendor/three.js";
 import { megacityCity } from "../js/cities/megacity.js";
@@ -85,6 +86,15 @@ const world = buildMegacityScene(scene, city, {
   getRadius: () => 830,
 });
 world.setEconomy(true);
+const { underground, buildingEdges, roads, roadEdges } = world.layers;
+assert.ok(underground.children.length && buildingEdges.children.length && roadEdges.children.length);
+assert.equal(world.guidedPlayback, false);
+roads.position.y = roadEdges.position.y = 120;
+const original = roadEdges.children.length;
+for (let n = 0; n < 4; n++) world.update(0.01);
+assert.ok(roadEdges.children.length > original);
+assert.ok(roadEdges.children.slice(original).every((line) => line.position.y === 0));
+roads.position.y = roadEdges.position.y = 0;
 for (const preset of Object.values(megacityCity.camera.presets)) {
   if (!preset.follow) continue;
   const look = world.follow(preset);
@@ -92,7 +102,8 @@ for (const preset of Object.values(megacityCity.camera.presets)) {
   world.update(0.1);
   const q = look();
   assert.ok([p.x, p.y, p.z, q.x, q.y, q.z].every(Number.isFinite));
-  assert.notEqual(p.x, q.x);
+  if (preset.follow === "cargo" || guidedViews.has(preset.follow)) assert.notDeepEqual(p, q);
+  else assert.notEqual(p.x, q.x);
 }
 assert.ok(world.sparseDotView.children.length && cutUniforms.boreMap.value);
 world.dispose();

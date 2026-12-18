@@ -2,6 +2,55 @@
 
 [Current decisions and backlog](docs/approved-ideas.md) · [Original 79 ideas by effort and dependency](docs/megacity-ideas.md)
 
+## Phase 12B · Daily routes and startup · In review
+
+[Cross-city coach](docs/Megacity-Streets.html#coach) follows 25.3 km of connected avenues through two junctions, the disk and the Fracture. The fleet keeps a timetable. It yields at fixed signals, without a citywide traffic simulation. [Roof courier](docs/Megacity-Streets.html#courier) lands a parcel above West Hills. Look for the sweepers among pedestrians on [Second Street](docs/Megacity-Streets.html#lanterns). Nearby Ultra windows now include desks, monitors and passing silhouettes.
+
+On a cold start in the City tab, a module worker builds the street graph and transfers two layout buffers. Cached visits skip the worker. If the worker fails, the synchronous generator remains available. The standalone HTML keeps its single-file generator. GPU upload, terrain and scene assembly remain on the main thread. Check the settings on real phones before drawing hardware conclusions from desktop browser previews.
+
+## Phases 10–12 · Vertical journeys · In review
+
+Use the stage menu, timeline and speed controls on each guided route. Exit to explore on your own. Reduced motion starts the replays paused.
+
+| Route | What to look for | Regression check |
+| --- | --- | --- |
+| [12 · North tower](docs/Megacity-Streets.html#atrium) | Enter from the lawn, board behind reception, turn toward the garden and rise 920 m beside the office windows. The clock inside uses the visitor’s time. | `node tests/megacity-atrium.mjs` |
+| [11 · Rebuild](docs/Megacity-Streets.html#rebuild) | Watch 24 floors rise at C27’s berth. At 1:09 look up. After impact the intake draws the fragments back. [Live site](docs/Megacity-Streets.html#yard) follows the hour. The replay compresses it to 90 seconds. C27 shows the delivery during framing. | `node tests/megacity-rebuild.mjs` |
+| [10 · Fracture lift](docs/Megacity-Streets.html#shaft) | Descend six landings through homes, suspended works and a street 902 m below the river. Fly on past [the last cable](docs/Megacity-Streets.html#abyss). Visit the [open bore](docs/Megacity-Streets.html#bore) and [last road](docs/Megacity-Streets.html#border). | `node tests/megacity-depths.mjs` |
+
+## Phase 9B · Life on the river and above the streets · In review
+
+[Follow a ferry](docs/Megacity-Streets.html#ferry) · [Follow a drone](docs/Megacity-Streets.html#patrol) · [Watch the office towers](docs/Megacity-Streets.html#offices) · [See the river from above](docs/Megacity-Streets.html#landing)
+
+In the City tab, select **River ferry** or **Drone patrol** under **District views**. In the standalone study, both appear in **05 Growth**. Leave the camera still in **Office hours** and try a fixed Night view to separate the changes in individual rooms from the day cycle.
+
+- **Windows and roofs** · Apartments change in small groups. Office activity follows tenant schedules and a cleaning shift moves up the towers. The skyline has 174 slow rooftop beacons. At dusk the lights develop warm halos and keep a visible core between pulses. Choose **Night** under City lighting to compare [Orbital](index.html?city=megacity&view=Orbital) with the [32.4 km map view](index.html?city=megacity&view=Full+map). Factories and the Fracture keep their independent lighting.
+- **Water** · A shader moves streaks along each surveyed channel. It shares the existing terrain surface. The two rivers and the garden channel have their own downstream coordinates.
+- **Boats** · 80 passenger ferries and cargo boats circulate on eight two-way loops. The lead ferry leaves a curved wake on its way under the suspension bridge. These are continuous services without dock stops or cargo transfers.
+- **Drones** · Three machines circle the corporate towers and eight patrol above local rooftops. The lead drone sweeps its scanner across the north tower. The earlier bridge inspection drone stays a separate high-detail effect.
+
+The [activity controller](docs/megacity-activity.js) limits distant traffic at lower quality settings. Both follow views work on Economy. Reduced motion keeps the new effects still. The C27 timeline remains independent.
+
+## Phase 9 · Follow C27 · In review
+
+[Follow C27 in the City tab](index.html?city=megacity&view=Follow+C27) · [Open the standalone journey](docs/Megacity-Streets.html#cargo) · [Compare with the original crane](docs/Megacity-Streets.html#transfer) · [Compare with the original delivery](docs/Megacity-Streets.html#delivery)
+
+Look for the twin mint stripes and the number **27** on the orange case. Use the stage menu to jump between handoffs. Scrubbing pauses playback. Choose **Play** to continue or cycle through 1×, 2×, 4× and 8×. The final shot holds until you replay or exit. Reduced motion starts paused.
+
+| Time | What to inspect |
+| --- | --- |
+| 0:00 | Two extraction coils feed raw geometry into the roof port. |
+| 0:10 | The existing gantry lowers C27 onto wagon 27. The train leaves at 0:21. |
+| 1:22 | An assembly scanner crosses the case and the frame locks engage. |
+| 1:34 | Follow the prefabricated frames out onto the viaduct. |
+| 2:06 | The train stops over Workshop Quarter. A suspended trolley carries C27 about 270 m across the rooftops. |
+| 2:28 | The lift descends about 192 m. Rollers pass the case to the loading gantry. |
+| 2:50 | Carrier 08 takes over on its existing route, including both red lights. |
+| 4:13 | The receiving crane unloads the case. The empty carrier heads back. |
+| 4:21 | A construction lift takes the case to level nine. The journey ends at about 4:39. |
+
+**Scope** · This is a selectable journey for one shipment. Its [clock](js/cities/megacity-cargo.js) compresses the long railway legs and holds the train for the transfer. The [scene](docs/megacity-cargo.js) keeps one marked container through the entire journey. The normal freight timetable, loading models and Workshop run resume outside this view. Construction currently ends at the receiving floor. The hourly rebuild, other shipments and additional routes remain separate ideas.
+
 ## Phase 8 · Workshop delivery and district schedules approved
 
 [Follow Carrier 08 in the City tab](index.html?city=megacity&view=Workshop+run) · [Play or scrub the offline delivery](docs/Megacity-Streets.html#delivery) · [Office hours](index.html?city=megacity&view=Office+hours) · [Second Street](index.html?city=megacity&view=Lantern+walk)
@@ -10,15 +59,15 @@ The [delivery route](js/cities/megacity-delivery.js) connects two loading aprons
 
 Night now darkens facades, streets and terrain a little further while retaining the black background. Under **City lighting**, compare Day and Night, then select Cycle. Office occupancy rises from 06:00 to 09:00 and drops between 17:00 and 22:00. The market fills between 16:00 and 20:00 and thins between 01:00 and 05:00. Small stationary figures appear by the shop counters as demand rises. Production buildings keep their own lighting. Freight, the carrier and the Fracture stay independent of the lighting clock.
 
-**Scope** · One local delivery runs on a timetable. A larger network, cross-traffic negotiation, walking pedestrians and a transfer from a freight wagon remain future work. The next proposed review would follow one crate from a train to a feeder vehicle. Keep the industrial system visual and avoid a resource economy.
+**Scope** · One local delivery runs on a timetable. Phase 12B adds scheduled coaches and walking pedestrians. Cross-traffic negotiation remains open. Phase 9 connects the feeder vehicle to freight. Keep the industrial system visual and avoid a resource economy.
 
-## Phase 7C · Day and night in review
+## Phase 7C · Day and night approved
 
 Open [Lantern walk](index.html?city=megacity&view=Lantern+walk) and use **Graphics → City lighting**. Cycle maps 12 minutes of real time to one city day. Day holds noon, Night holds midnight and Original restores the previous brightness. A reduced-motion preference starts with Original unless you have already saved a choice. The clock runs independently of the quality preset and train playback. The 3D study shows these controls in the neighborhood views.
 
 The [lighting clock](js/megacity-light.js) drives a shared brightness value from −1 to +1. At dawn and dusk it passes through the original palette. Day brings out terrain, walls and decks. After dark, more apartment windows light up and local halos grow stronger on High and above. The sky, HUD and district colors stay the same. Lighting is computed on the geometry, including newly loaded street batches.
 
-## Phase 7B · Graphics controls in review
+## Phase 7B · Graphics controls approved
 
 In the top right of the City tab and [standalone preview](docs/Megacity-Streets.html#lanterns), the [graphics menu](js/graphics.js) shows the active quality and render dimensions. The browser remembers your preset when local storage is available. The Megacity effects need the neighborhood layers in the study. Other city profiles use the resolution controls.
 
@@ -35,7 +84,7 @@ All manual presets stay fixed. The drawing buffer respects per-preset area limit
 
 Try [Lantern walk](index.html?city=megacity&view=Lantern+walk) at Balanced and Ultra, then toggle LiDAR. At [Rift echoes](index.html?city=megacity&view=Rift+echoes), an old street briefly reappears once per minute on Ultra and Cinematic. Reduced motion holds these new effects still. The interior shading and selective light halos are local approximations. Wider urban activity, furnished interiors and a citywide atmosphere remain future work. Run `node tests/megacity-graphics.mjs` for policy and layer checks. Physical GPU and phone measurements are still needed.
 
-## Phase 7A · Faster startup in review
+## Phase 7A · Faster startup approved
 
 [Open Megacity](index.html?city=megacity) · [Start on Second Street](index.html?city=megacity&view=Lantern+walk) · [Open the standalone study](docs/Megacity-Streets.html#lanterns)
 
@@ -322,14 +371,20 @@ Use one 3D centerline for the guideway, vehicle positions and camera targets. Sa
 | 4 · Movement · Approved | One operating monorail corridor through the pilot, then the freight and expressway connections | Train tracking works through internal bends, grades, portals and junctions. |
 | 5 · Growth · Approved | Extend the successful street and parcel rules to the remaining districts | No mirrored district copies. Housing thins toward the edge and clusters around stations. The stacked area check passes. |
 | 6 · Detail · Approved | Shop bays, roof services, industrial transfers and neighborhood silhouettes | Review the street and rooftop comparisons, then watch a transfer at wagon 27. |
-| 7 · Startup · In review | Prioritize nearby streets, prepare the route ahead and cache neighborhood layouts | Check direct street links, repeat visits, blocked storage and world changes during loading. |
+| 7 · Startup · Approved | Prioritize nearby streets, prepare the route ahead and cache neighborhood layouts | Check direct street links, repeat visits, blocked storage and world changes during loading. |
 | 8 · Traffic · Approved | Connect two workshop docks on the feeder street graph | Follow a delivery through working junctions on a verified route. |
+| 9 · Cargo · In review | Track C27 through extraction, rail, the transfer lift, Carrier 08 and construction | Seek both ways across the handoffs and confirm the seal stays with the same case. |
+| 9B · Ambient activity · In review | Animate lights, water, boats and drones across the city | Follow both patrols, check river traffic from above and compare fixed Night with Cycle. |
 
 **Pilot coordinates** · The pilot spans 108 × 108 drawing units at 30 units per kilometer. The river crosses the world origin beneath the garden. East is +X and south is +Z. Keep the three approaches, old diagonal street and five openings clear when placing the first station portal.
 
 **Pilot and transit review** · Show a map with buildings hidden, a low flight up the market route, and a train-follow clip. Change the layout here before repeating it across 900 km².
 
 ## Implementation checks
+
+- [x] Run `node tests/megacity-activity.mjs` to check channel direction, vessel clearance, patrol paths, visibility tiers, repeatability and roof signals.
+
+- [x] Run `node tests/megacity-cargo.mjs` for C27 identity, camera and load continuity, hidden duplicates, backward seeks and restoration of normal freight.
 
 - [x] Run `node tests/megacity-delivery.mjs` for cached topology, signal holds, gradients, street and building clearance, handoffs and playback continuity.
 - [x] Run `node tests/megacity-graphics.mjs` for day and night, the two shift schedules, fixed industrial lighting, and graphics profiles.

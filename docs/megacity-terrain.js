@@ -1,5 +1,16 @@
+import { ambientTime } from "../js/megacity-light.js";
+import { buildCargoJourney } from "./megacity-cargo.js";
+import { createManifest } from "./megacity-manifest.js";
 import { graphicsMenu } from "../js/graphics.js";
-import { growthViews, detailViews, portraitLanterns } from "../js/cities/megacity-views.js";
+import {
+  growthViews,
+  depthViews,
+  worksViews,
+  insideViews,
+  guidedViews,
+  detailViews,
+  portraitLanterns,
+} from "../js/cities/megacity-views.js";
 import { freightViews } from "./megacity-freight.js";
 import { geography, line } from "./megacity-geography.js";
 import { cutUniforms } from "./megacity-freight-track.js";
@@ -23,10 +34,27 @@ const terrainLayers = { models: true, labels: true, contours: true, slope: false
 const streetLayers = { roads: true, paths: true, plots: true, models: false, labels: true, contours: false };
 const transitLayers = { buildings: true, guideway: true, streetsLayer: true };
 let ride, passenger, freight;
+let journey,
+  manifest,
+  traceFrame = 0,
+  lastTrace = 0;
 let expanded = true,
   detailed = true;
 const tracking = () =>
-  ["delivery", "cab", "transit", "freight", "haulcab", "drive", "flyover", "arcade"].includes(view);
+  guidedViews.has(view) ||
+  [
+    "ferry",
+    "patrol",
+    "cargo",
+    "delivery",
+    "cab",
+    "transit",
+    "freight",
+    "haulcab",
+    "drive",
+    "flyover",
+    "arcade",
+  ].includes(view);
 const districtLayers = { deck: true, offices: true, homes: true, supports: true };
 const districtIds = new Set(
   Array.from(document.querySelectorAll(".phase-three [data-view]"), (b) => b.dataset.view),
@@ -262,17 +290,37 @@ function fillStreets() {
   if (layers !== transitLayers || !passenger?.stream.pending) return;
   passenger.stream.advance(camera.position, graphics.level === 0);
   if (passenger.stream.pending) streamFrame = requestAnimationFrame(fillStreets);
-  // Paused viewpoints have no continuous animation loop.
+  // Reduced motion can leave the view without a continuous frame loop.
   if (!passenger.stream.pending || performance.now() - lastStreamPaint >= 180) render();
 }
 function render() {
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
+  const inRide = layers === transitLayers;
+  const seconds = reduced.matches ? 0 : performance.now() / 1000;
+  if (inRide) passenger.visuals(seconds, camera.position, view === "cargo");
+  else ambientTime.value = seconds;
   camera.position.setFromSpherical(orbit).add(target);
   camera.lookAt(target);
-  if (tracking()) ride.track(camera, view);
+  const waterOrAir = view === "ferry" || view === "patrol";
+  if (manifest) {
+    const now = performance.now();
+    manifest.tick(lastTrace ? Math.min(0.35, (now - lastTrace) / 1000) : 0);
+    lastTrace = now;
+    if (!traceFrame && manifest.playing)
+      traceFrame = requestAnimationFrame(() => {
+        traceFrame = 0;
+        if (manifest) render();
+      });
+  }
+  if (manifest || waterOrAir) {
+    const { x, y, z, heading, polar, radius } = manifest
+      ? manifest.follow(camera.aspect)
+      : passenger.data.activity.focus(view, camera.aspect);
+    camera.position.setFromSpherical(new T.Spherical(radius, polar, heading)).add(new T.Vector3(x, y, z));
+    camera.lookAt(x, y, z);
+  } else if (tracking()) ride.track(camera, view);
   camera.updateMatrixWorld();
-  const inRide = layers === transitLayers;
   const isFreight = inRide && ride === freight;
   cutUniforms.freightView.value = isFreight;
   const pilot = layers === districtLayers || inRide;
@@ -284,7 +332,8 @@ function render() {
     const growth = Object.hasOwn(growthViews, view);
     const closeup = Object.hasOwn(detailViews, view);
     passenger.showExpansion(!growth || closeup || expanded);
-    passenger.showDetails(closeup ? detailed : !growth);
+    // Keep skyline signals in wide views where rooftop props are hidden.
+    passenger.showDetails(closeup ? detailed : !growth, layers.buildings && (!closeup || detailed));
     ride.town.visible = layers.buildings;
     ride.streetsGroup.visible = layers.streetsLayer;
     if (view === "linemap" || view === "freightmap") ride.labels(camera, w, h);
@@ -313,23 +362,23 @@ function render() {
   renderer.clippingPlanes = view === "section" ? cut : [];
   material.uniforms.section.value = view === "section";
   material.uniforms.district.value = pilot;
+  material.uniforms.excavated.value = inRide && layers.streetsLayer;
   models.visible = !!layers.models;
   routes.visible = !!layers.routes;
   material.uniforms.contours.value = !!layers.contours;
   material.uniforms.slope.value = !!layers.slope;
   lastStreamPaint = performance.now();
-  if (inRide) {
-    passenger.visuals(reduced.matches ? 0 : performance.now() / 1000);
-    if (!fxFrame && !ride.playing && !flying && !reduced.matches && (graphics.level >= 3 || graphics.lidar)) {
-      fxFrame = requestAnimationFrame(() => {
-        fxFrame = 0;
-        if (layers === transitLayers && !ride.playing && !flying) render();
-      });
-    }
+  // Neighborhood and terrain studies have no running train clock.
+  // Keep currents, patrols and room lighting moving there as well.
+  if (!manifest && !fxFrame && !ride?.playing && !flying && !reduced.matches) {
+    fxFrame = requestAnimationFrame(() => {
+      fxFrame = 0;
+      if (!manifest && !ride?.playing && !flying) render();
+    });
   }
   graphics.updateLight();
   renderer.render(scene, camera);
-  if (inRide && (ride.playing || flying || fxFrame)) {
+  if (inRide && (manifest?.playing || ride.playing || flying || fxFrame)) {
     const now = performance.now();
     if (!sampleTime) sampleTime = now;
     samples++;
@@ -443,6 +492,12 @@ function legend() {
           : "RIVER LEVEL   0 M";
 }
 function select(id, index = 0, reset = false) {
+  if (manifest) {
+    cancelAnimationFrame(traceFrame);
+    traceFrame = lastTrace = 0;
+    manifest.close();
+    manifest = null;
+  }
   stop = index;
   view = districtIds.has(id) || Object.hasOwn(views, id) ? id : "lanterns";
   const inDistrict = districtIds.has(view);
@@ -485,9 +540,48 @@ function select(id, index = 0, reset = false) {
   $("#streetsLayer").textContent = isFreight && !growth ? "Districts" : driving ? "Roads" : "Streets";
   document.body.classList.toggle("riding", inRide);
   document.body.classList.toggle("tracking", tracking());
-  $("#ride").hidden = !inRide || growth;
+  const inside = Object.hasOwn(insideViews, view);
+  document.body.classList.toggle("inside", inside);
+  const works = Object.hasOwn(worksViews, view);
+  document.body.classList.toggle("works", works);
+  const depths = Object.hasOwn(depthViews, view);
+  document.body.classList.toggle("depths", depths);
+  document.body.classList.toggle("manifest", view === "cargo" || guidedViews.has(view));
+  $("#ride").hidden = !inRide || growth || view === "cargo";
   if (inRide) ride.select(view, reset);
   else $("#stationLabels").hidden = true;
+  if (view === "ferry" || view === "patrol") {
+    transitLayers.streetsLayer = transitLayers.buildings = true;
+    expanded = true;
+    $("#new-blocks").setAttribute("aria-pressed", "true");
+  }
+  if (view === "cargo" || guidedViews.has(view)) {
+    // The press and both docks live on different study layers.
+    Object.assign(transitLayers, { buildings: true, guideway: true, streetsLayer: true });
+    if (view === "cargo" && !journey) {
+      journey = buildCargoJourney(freight.data, passenger.delivery);
+      scene.add(journey.root);
+    }
+    manifest = createManifest(
+      passenger.data.journeys[view] ?? journey,
+      () =>
+        $(
+          view === "coach"
+            ? '[data-view="eastbend"]'
+            : inside
+              ? '[data-view="lobby"]'
+              : works
+                ? '[data-view="yard"]'
+                : depths
+                  ? '[data-view="ledges"]'
+                  : '[data-view="freight"]',
+        ).click(),
+      () => {
+        lastTrace = 0;
+        render();
+      },
+    );
+  }
   layers = inRide ? transitLayers : inDistrict ? districtLayers : streets ? streetLayers : terrainLayers;
   document.body.classList.toggle("district", inDistrict);
   $("#lift").hidden = view !== "lift";
@@ -507,33 +601,34 @@ function select(id, index = 0, reset = false) {
 
   document.body.classList.toggle("streets", streets);
   $("#travel").hidden = view !== "trade";
-  document
-    .querySelectorAll("[data-phase]")
-    .forEach((b) =>
-      b.setAttribute(
-        "aria-pressed",
-        String(
-          b.dataset.phase ===
-            (view === "delivery"
-              ? "delivery"
-              : detail
-                ? "lanterns"
-                : growth
-                  ? "landing"
-                  : driving
-                    ? "expressway"
-                    : isFreight
-                      ? "freight"
-                      : inRide
-                        ? "transit"
-                        : inDistrict
-                          ? "district"
-                          : streets
-                            ? "streets"
-                            : "terrain"),
-        ),
-      ),
-    );
+  const phase =
+    view === "cargo" || view === "delivery"
+      ? view
+      : inside
+        ? "atrium"
+        : works
+          ? "rebuild"
+          : depths
+            ? "ledges"
+            : detail
+              ? "lanterns"
+              : growth
+                ? "landing"
+                : driving
+                  ? "expressway"
+                  : isFreight
+                    ? "freight"
+                    : inRide
+                      ? "transit"
+                      : inDistrict
+                        ? "district"
+                        : streets
+                          ? "streets"
+                          : "terrain";
+  for (const b of document.querySelectorAll("[data-phase]"))
+    b.setAttribute("aria-pressed", String(b.dataset.phase === phase));
+  const selectedPhase = document.querySelector('[data-phase][aria-pressed="true"]');
+  if (selectedPhase) selectedPhase.scrollIntoView({ block: "nearest", inline: "nearest" });
   for (const [key, visible] of Object.entries(layers))
     $("#" + key).setAttribute("aria-pressed", String(visible));
   legend();
@@ -598,6 +693,7 @@ let fxFrame = 0,
   sampleTime = 0,
   samples = 0;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+reduced.addEventListener("change", render);
 const graphics = graphicsMenu($("header"), renderer, {
   study: true,
   onChange(level, lidar) {
@@ -606,8 +702,7 @@ const graphics = graphicsMenu($("header"), renderer, {
   },
 });
 graphics.activate(true);
-// A paused study has no frame loop at standard quality. Only refresh the
-// slow lighting change while it is on screen, without starting the train.
+// Refresh the slow lighting cycle even when the ambient loop is paused.
 setInterval(() => {
   if (graphics.cycling && !document.hidden && performance.now() - lastStreamPaint >= 950) render();
 }, 1000);

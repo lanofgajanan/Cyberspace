@@ -463,6 +463,17 @@ export function createCameraControls(camera, domElement, options) {
     configureWorld,
     syncFromPose,
     getCamera: () => camera,
+    isFollowing: (target) => followTarget === target,
+    // Lock to an authored camera after the vehicle advances. Easing would
+    // trail the cargo by several wagon lengths on compressed railway legs.
+    lockFollowPose({ x, y, z, heading, radius, polar }) {
+      Object.assign(camTarget, { x, y, z });
+      Object.assign(targetCamTarget, camTarget);
+      camRadius = targetRadius = radius;
+      camAzimuth = targetAzimuth = heading;
+      camPolar = targetPolar = polar;
+      updateCameraPosition();
+    },
     setReplayPose: (pose) => { if (pose) followTarget = null; replayPose = pose; },
     clearReplayPose: () => { replayPose = null; },
   };

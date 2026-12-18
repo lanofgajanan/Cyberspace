@@ -88,11 +88,11 @@ function dock(root, pose, side, crate) {
   const cables = part(trolley, "Hoist", (g) => {
     for (const s of [-1, 1]) g.box(s * 0.89, 0, 0, 0.044, 1, 0.044, 0, white);
   });
-  return (t, load) => {
+  return (t, load, external) => {
     // Run the receiving operation backwards from the loading sequence.
     const smooth = T.MathUtils.smoothstep;
     const u = load ? t : 8 - t;
-    lift.visible = u < 0 && u > -5;
+    lift.visible = !external && u < 0 && u > -5;
     lift.position.set(0, 1.17 - 2 * smooth(-u, 1.5, 5), side * 4.7);
     const z = side * 4.7 * (1 - smooth(u, 1.7, 4.4)) * (1 - smooth(-u, 5.5, 9));
     const y = 1.17 + 1.88 * (smooth(u, 0.3, 1.7) - smooth(u, 4.4, 6));
@@ -169,14 +169,24 @@ export function buildDelivery(lanes) {
     }),
   );
   let state;
-  function move(seconds) {
-    state = route.sample(seconds);
+  function move(seconds, external = false) {
+    state = route.sample(external ? Math.max(seconds, 0) : seconds);
     place(truck, state);
     const reversed =
       state.returning || (state.unloading && state.dockTime >= 4) || (state.loading && state.dockTime < 4);
     for (const mesh of front.children) mesh.material.color.set(reversed ? red[0] : white[1]);
     for (const mesh of rear.children) mesh.material.color.set(reversed ? white[1] : red[0]);
-    const a = pick(state.loading ? state.dockTime : state.returning ? -state.elapsed : 8, true);
+    const a = pick(
+      external && seconds < 0
+        ? Math.max(-5, seconds)
+        : state.loading
+          ? state.dockTime
+          : state.returning
+            ? -state.elapsed
+            : 8,
+      true,
+      external,
+    );
     const b = drop(
       state.unloading
         ? state.dockTime
@@ -184,9 +194,10 @@ export function buildDelivery(lanes) {
           ? 8 + Math.max(0.0001, route.travel - state.elapsed)
           : 0,
       false,
+      external,
     );
     const { y, z } = state.unloading ? b : a;
-    crate.visible = !state.returning;
+    crate.visible = !external && !state.returning;
     crate.position.set(0, y, z);
     for (const signal of lights) signal(state.elapsed);
     return state;
@@ -201,5 +212,5 @@ export function buildDelivery(lanes) {
     return { x: x - Math.sin(angle) * offset, y: y + 1.9, z: z + Math.cos(angle) * offset, heading };
   }
   move(0);
-  return { root, route, move, follow };
+  return { root, route, move, follow, truck, crate };
 }

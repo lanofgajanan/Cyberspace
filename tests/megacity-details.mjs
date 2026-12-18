@@ -26,12 +26,19 @@ for (const [id, [eye, focus, , name]] of Object.entries(detailViews)) {
   assert.ok(Math.abs(preset.radius - Math.hypot(...eye.map((v, i) => v - focus[i]))) < 1e-5, id);
   assert.ok(market.children[0].geometry.boundingBox.containsPoint(preset.target), id);
 }
+const beacons = streetsGroup.getObjectByName("Roof beacons");
+showDetails(false, true);
+assert.ok(beacons.visible && !roofs.visible);
 showDetails(false);
+assert.ok(!beacons.visible);
 assert.ok(!market.visible && !roofs.visible && market.parent.visible);
 showDetails(true);
 showExpansion(false);
+assert.ok(beacons.geometry.drawRange.count >= 6);
+assert.ok(beacons.geometry.drawRange.count < beacons.geometry.attributes.position.count);
 assert.ok(!market.parent.visible && market.visible);
 showExpansion(true);
+assert.equal(beacons.geometry.drawRange.count, Infinity);
 assert.ok(market.parent.visible && roofs.visible);
 
 const { town, train, clock, move } = buildFreight(network, corridor.freight);

@@ -1,6 +1,6 @@
-import { cityLight } from "../js/megacity-light.js";
+import { cityLight, ambientTime } from "../js/megacity-light.js";
 import * as T from "../map/vendor/three.js";
-import { HALF, fracture, surface } from "../js/cities/megacity-terrain.js";
+import { HALF, fracture, surface, flowCoordinates, pit } from "../js/cities/megacity-terrain.js";
 import { cutUniforms, boreShader } from "./megacity-freight-track.js";
 
 // Denser rows near the pilot channel. The eastern strip has two independent
@@ -13,6 +13,7 @@ export function geography(scene) {
   const rows = [...range(-HALF, -3000, 155), ...range(-3000, 3000, 150), ...range(3000, HALF, 155), HALF];
   const pos = [],
     shore = [],
+    water = [],
     indices = [],
     walls = [],
     lips = [[], []],
@@ -28,6 +29,8 @@ export function geography(scene) {
         y = sample.height;
       pos.push(x, y, z);
       shore.push(sample.shore);
+      if (sample.shore < 120) water.push(...flowCoordinates(x, z));
+      else water.push(0, 0);
       const b = j * stride + i;
       if (i > 0 && j > 0 && i !== cut + 1)
         indices.push(b - stride - 1, b - 1, b, b - stride - 1, b, b - stride);
@@ -47,12 +50,16 @@ export function geography(scene) {
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
   geo.setAttribute("shore", new T.Float32BufferAttribute(shore, 1));
+  geo.setAttribute("water", new T.Float32BufferAttribute(water, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
   const mat = new T.ShaderMaterial({
     uniforms: {
       ...cutUniforms,
       cityLight,
+      ambientTime,
+      bore: {value: new T.Vector3(pit.x,pit.z,pit.radius)},
+      excavated: {value:false},
       district: { value: false },
       section: { value: false },
       contours: { value: true },
@@ -60,15 +67,19 @@ export function geography(scene) {
     },
     vertexShader: `
     attribute float shore;
+    attribute vec2 water;
+    varying vec2 stream;
     varying vec3 p,n;
     varying float bank;
-    void main(){p=position;n=normal;bank=shore;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}
+    void main(){stream=water;p=position;n=normal;bank=shore;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}
    `,
     fragmentShader: `
     varying vec3 p,n;
     varying float bank;
-    uniform bool contours,slope,section,district;
-    uniform float cityLight;
+    uniform bool contours,slope,section,district,excavated;
+    uniform vec3 bore;
+    varying vec2 stream;
+    uniform float cityLight,ambientTime;
     ${boreShader}
     float line(float value,float size){
       float d=abs(fract(value+.5)-.5), w=max(.0001,fwidth(value));
@@ -77,6 +88,7 @@ export function geography(scene) {
     float hash(vec2 q){return fract(52.982*fract(dot(q,vec2(.06711,.00584))));}
     void main(){
       if((section && p.z>210.) || insideRail(p))discard;
+      if(excavated && distance(p.xz,bore.xy)<bore.z)discard;
       float edge=max(abs(p.x),abs(p.z));
       float erosion=smoothstep(13400.,15000.,edge);
       if(erosion>hash(floor(p.xz/33.)))discard;
@@ -101,8 +113,20 @@ export function geography(scene) {
       if(bank<0.){
         col=vec3(.005,.084,.155)+vec3(.012,.16,.22)*exp(bank/130.);
         col+=vec3(.09,.30,.37)*line(bank/65.,1.15)*.5;
-        vec2 cell=floor(p.xz/21.);
-        col+=vec3(.23,.47,.58)*step(.82,hash(cell))*(1.-smoothstep(.04,.25,length(fract(p.xz/21.)-.5)));
+        // Keep the dark wireframe bank lines. Stagger bright heads and
+        // softer tails by lane, fading out UV seams at the confluence.
+        vec2 footprint=fwidth(stream);
+        float span=1.-smoothstep(15.,72.,max(footprint.x,footprint.y));
+        float lane=stream.y/9.;
+        float seed=hash(vec2(floor(lane),17.));
+        float u=stream.x-ambientTime*(5.+9.*seed);
+        float pulse=fract(u/(54.+68.*seed)+seed*31.);
+        float center=abs(fract(lane)-.5)*9.;
+        float width=.31+min(3.,footprint.y*.55);
+        float streak=(1.-smoothstep(0.,width,center))*smoothstep(.68,.99,pulse);
+        float swell=sin(stream.x*.4-ambientTime*2.+stream.y*.23);
+        float fine=sin(stream.y*3.6+sin(stream.x*.32)+swell+stream.x*.65-ambientTime*2.3)*.5+.5;
+        col+=span*(vec3(.22,.86,1.)*streak + vec3(.005,.034,.046)*fine*(.6+.4*swell)*(1.-smoothstep(.1,1.4,footprint.y)));
       }
       col+=vec3(.22,.81,.92)*(1.-smoothstep(0.,max(2.,fwidth(bank)*1.35),abs(bank)));
       if(district && bank<0.) col*=.43;
